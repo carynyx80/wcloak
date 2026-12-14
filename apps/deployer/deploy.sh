@@ -8,6 +8,7 @@ cd /repo/packages/contracts
 say() { echo "[deployer] $*"; }
 hold() { say "done; idling so logs stay readable"; exec sleep infinity; }
 for v in RPC_URL EXPECTED_CHAIN_ID DEPLOYER_PRIVATE_KEY ROUTER_ADMIN VAULT_OWNER; do
+  if [ "$v" = ROUTER_ADMIN ] || [ "$v" = VAULT_OWNER ]; then continue; fi
   if [ -z "${!v:-}" ]; then say "missing env $v"; hold; fi
 done
 export GIT_COMMIT="${GIT_COMMIT:-${RAILWAY_GIT_COMMIT_SHA:-}}"
@@ -16,6 +17,10 @@ cid=$(cast chain-id --rpc-url "$RPC_URL") || { say "RPC unreachable"; hold; }
 say "chain id $cid (expected $EXPECTED_CHAIN_ID)"
 [ "$cid" = "$EXPECTED_CHAIN_ID" ] || { say "chain id mismatch; aborting"; hold; }
 from=$(cast wallet address --private-key "$DEPLOYER_PRIVATE_KEY")
+# ROUTER_ADMIN / VAULT_OWNER: an address, or "deployer" (or unset) to use the deployer address
+[ -z "${ROUTER_ADMIN:-}" ] || [ "$ROUTER_ADMIN" = deployer ] && ROUTER_ADMIN=$from
+[ -z "${VAULT_OWNER:-}" ] || [ "$VAULT_OWNER" = deployer ] && VAULT_OWNER=$from
+export ROUTER_ADMIN VAULT_OWNER
 bal=$(cast balance "$from" --rpc-url "$RPC_URL" --ether)
 say "deployer $from balance $bal ETH"
 say "router admin $ROUTER_ADMIN | vault owner $VAULT_OWNER"
