@@ -28,3 +28,7 @@ Deployed by the one-off Railway service `qcloak-deployer` (`Dockerfile.deployer`
 ## Railway shut down (2026-12-14)
 
 At the owner's request, every service and volume in the Railway project "qday" was deleted: qcloak-api, qcloak-indexer, qcloak-relay, qcloak-watcher, qcloak-deployer, qcloak-postgres, plus the older worker, api, Redis and Postgres, and the redis-volume, postgres-volume and postgres-volume-oWVZ volumes. The indexed database is gone. https://qcloak-api-production.up.railway.app no longer serves. The empty project shell must be deleted in the Railway dashboard (project Settings, Danger). The contracts on Robinhood Chain are unaffected, and the web app still reads the chain directly; API-backed features (status, account history, relay, scan API, alerts, token figures) are offline.
+
+## Vercel deleted (2026-12-14)
+
+The Vercel project "qcloak" was paused, then deleted by the owner (the Vercel API now returns 404 for it). www.qcloak.xyz no longer serves the app. The domain registration itself is separate and unaffected.
