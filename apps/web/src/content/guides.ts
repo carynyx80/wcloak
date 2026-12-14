@@ -249,7 +249,7 @@ const lockdown: Page = {
       items: [
         {
           title: "Withdraw everything",
-          body: "An attacker with only the words cannot withdraw; they also need your wallet. Move funds out to a fresh address while that is still true.",
+          body: "An attacker with only the words cannot withdraw. They also need your wallet. Move funds out to a fresh address while that is still true.",
           calls: "withdraw(address,address,uint256,uint32,bytes)",
         },
         {
@@ -302,7 +302,7 @@ const lockdown: Page = {
     },
   ],
   notProtected: [
-    "An attacker who holds both your wallet and your words. There is nothing to race; move out before that happens, or treat the account as lost.",
+    "An attacker who holds both your wallet and your words. There is nothing to race. Move out before that happens, or treat the account as lost.",
     "Inaction. Every option above needs you, or someone you trust, to act within 14 days of an exit request.",
     "Problems outside the vault, such as a token issuer freezing a token or the chain halting.",
   ],
@@ -332,7 +332,7 @@ const verifyBuild: Page = {
         },
         {
           title: "Run the 28 vectors",
-          body: "The page sends each vector to the verifier with `eth_call`. Expect 14 accepted and 14 rejected. Anything shown as unavailable is not a pass; run again or use another RPC.",
+          body: "The page sends each vector to the verifier with `eth_call`. Expect 14 accepted and 14 rejected. Anything shown as unavailable is not a pass. Run again or use another RPC.",
           calls: "verify(bytes32,bytes32,uint32,bytes)",
         },
         {

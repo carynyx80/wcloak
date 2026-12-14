@@ -7,13 +7,13 @@
     "gen": "node scripts/gen-citations.mjs && node scripts/gen-data.mjs",
     "predev": "node scripts/gen-citations.mjs && node scripts/gen-data.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/check-source.mjs && node scripts/gen-citations.mjs && node scripts/gen-data.mjs",
+    "prebuild": "node scripts/check-source.mjs && node scripts/check-dashes.mjs && node scripts/gen-citations.mjs && node scripts/gen-data.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "check-source": "node scripts/check-source.mjs"
+    "check-source": "node scripts/check-source.mjs && node scripts/check-dashes.mjs"
   },
   "dependencies": {
     "@noble/hashes": "^1.7.0",

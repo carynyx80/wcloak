@@ -5,6 +5,7 @@ import { siteUrl } from "@/env";
 import { themeBootScript } from "@/lib/prefs";
 import { Toaster } from "@/components/ui/toast";
 import { AudioLifecycle } from "@/components/shell/AudioLifecycle";
+import { twitterHandle } from "@/lib/meta";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -19,10 +20,11 @@ const plex = IBM_Plex_Mono({ subsets: ["latin"], display: "swap", weight: ["400"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: { default: `${brand.name} — ${brand.tagline}`, template: `%s` },
+  title: { default: `${brand.name}: ${brand.tagline}`, template: `%s` },
   description: copy.meta.description,
   applicationName: brand.name,
   alternates: { canonical: "/" },
+  twitter: { site: twitterHandle, creator: twitterHandle, card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

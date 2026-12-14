@@ -94,7 +94,7 @@ function SidebarBody({
             type="button"
             onClick={onToggle}
             aria-label={toggleLabel}
-            title={`${toggleLabel} — ${copy.nav.shortcut}`}
+            title={`${toggleLabel}. ${copy.nav.shortcut}`}
             className="inline-flex size-9 items-center justify-center rounded-lg text-shade hover:bg-weave-2 hover:text-mist"
           >
             {Icon.panel("size-5")}
@@ -106,7 +106,7 @@ function SidebarBody({
           type="button"
           onClick={onToggle}
           aria-label={toggleLabel}
-          title={`${toggleLabel} — ${copy.nav.shortcut}`}
+          title={`${toggleLabel}. ${copy.nav.shortcut}`}
           className="mx-auto inline-flex size-10 items-center justify-center rounded-lg text-shade hover:bg-weave-2 hover:text-mist"
         >
           {Icon.panel("size-5")}
@@ -221,6 +221,17 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
               <SoundToggle withLabel />
               <ThemeToggle />
               <ReplayIntroLink />
+              {brand.links.x && (
+                <a
+                  href={brand.links.x}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={copy.nav.x}
+                  className="inline-flex size-11 items-center justify-center rounded-xl text-shade"
+                >
+                  {Icon.x("size-4")}
+                </a>
+              )}
               <a
                 href={brand.links.github}
                 target="_blank"

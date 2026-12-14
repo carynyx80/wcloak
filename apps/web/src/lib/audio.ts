@@ -205,7 +205,7 @@ export class AudioEngine {
     const lfo = ctx.createOscillator();
     lfo.frequency.value = 0.05;
     const lfoAmt = ctx.createGain();
-    lfoAmt.gain.value = 300; // 600 ± 300 → 300–900 Hz
+    lfoAmt.gain.value = 300; // 600 ± 300 → 300 to 900 Hz
     lfo.connect(lfoAmt);
     lfoAmt.connect(lp.frequency);
     const ng = ctx.createGain();

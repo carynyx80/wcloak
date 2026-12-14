@@ -35,7 +35,7 @@ export const legal: Page = {
     { type: "h2", text: "Nothing is promised" },
     {
       type: "p",
-      text: "Nothing on this site is a promise that your funds are safe. Tests, known-answer vectors and the proof page are evidence about how the code behaves; they are not a warranty. Nothing here is legal, tax, financial or investment advice.",
+      text: "Nothing on this site is a promise that your funds are safe. Tests, known-answer vectors and the proof page are evidence about how the code behaves. They are not a warranty. Nothing here is legal, tax, financial or investment advice.",
     },
     { type: "h2", text: "Audit status" },
     {

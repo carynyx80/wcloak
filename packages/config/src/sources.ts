@@ -24,9 +24,9 @@ export const sources: SourceEntry[] = [
     asOf: "2022-01-25",
     sourceUrl: "https://doi.org/10.1116/5.0073075",
     sourceTitle:
-      "Webber, Elfving, Weidt, Hensinger — The impact of hardware specifications on reaching quantum advantage in the fault tolerant regime (AVS Quantum Science 4, 013801, 2022)",
+      "Webber, Elfving, Weidt, Hensinger: The impact of hardware specifications on reaching quantum advantage in the fault tolerant regime (AVS Quantum Science 4, 013801, 2022)",
     notes:
-      "Surface-code estimate for the Bitcoin curve (secp256k1), assuming a 1 µs code cycle and a 10⁻³ physical error rate. The fast, conservative end: many more qubits buys speed.",
+      "Surface-code estimate for the Bitcoin curve (secp256k1), assuming a 1 µs code cycle and a 10⁻³ physical error rate. This is the fast, conservative end, where more qubits buy speed.",
   },
   {
     id: "webber-2022-1d",
@@ -37,7 +37,7 @@ export const sources: SourceEntry[] = [
     asOf: "2022-01-25",
     sourceUrl: "https://doi.org/10.1116/5.0073075",
     sourceTitle:
-      "Webber, Elfving, Weidt, Hensinger — The impact of hardware specifications on reaching quantum advantage in the fault tolerant regime (AVS Quantum Science 4, 013801, 2022)",
+      "Webber, Elfving, Weidt, Hensinger: The impact of hardware specifications on reaching quantum advantage in the fault tolerant regime (AVS Quantum Science 4, 013801, 2022)",
     notes:
       "Same paper and hardware assumptions, with a 24-hour budget. Fewer qubits, more time. Newer circuit work may lower both figures.",
   },
@@ -50,7 +50,7 @@ export const sources: SourceEntry[] = [
     asOf: "2017-06-20",
     sourceUrl: "https://arxiv.org/abs/1706.06752",
     sourceTitle:
-      "Roetteler, Naehrig, Svore, Lauter — Quantum resource estimates for computing elliptic curve discrete logarithms (ASIACRYPT 2017)",
+      "Roetteler, Naehrig, Svore, Lauter: Quantum resource estimates for computing elliptic curve discrete logarithms (ASIACRYPT 2017)",
     notes:
       "From the paper's bound of 9n + 2⌈log₂ n⌉ + 10 logical qubits for an n-bit prime field. Each logical qubit needs many physical qubits for error correction.",
   },
@@ -63,7 +63,7 @@ export const sources: SourceEntry[] = [
     asOf: "2023-12-04",
     sourceUrl:
       "https://newsroom.ibm.com/2023-12-04-IBM-Debuts-Next-Generation-Quantum-Processor-IBM-Quantum-System-Two,-Extends-Roadmap-to-Advance-Era-of-Quantum-Utility",
-    sourceTitle: "IBM Newsroom — IBM Debuts Next-Generation Quantum Processor & IBM Quantum System Two (2023-12-04)",
+    sourceTitle: "IBM Newsroom: IBM Debuts Next-Generation Quantum Processor & IBM Quantum System Two (2023-12-04)",
     notes:
       "Raw, noisy physical qubits, not error-corrected ones. We use it as the 'largest machine' reference because the source is primary and the count is exact.",
   },
@@ -75,7 +75,7 @@ export const sources: SourceEntry[] = [
     kind: "context",
     asOf: "2024-12-09",
     sourceUrl: "https://blog.google/technology/research/google-willow-quantum-chip/",
-    sourceTitle: "Google — Meet Willow, our state-of-the-art quantum chip (2024-12-09)",
+    sourceTitle: "Google: Meet Willow, our state-of-the-art quantum chip (2024-12-09)",
     notes:
       "Fewer qubits than Condor, but a milestone for error correction: larger surface codes produced lower logical error rates. Quality matters as much as count.",
   },

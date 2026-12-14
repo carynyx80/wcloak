@@ -105,7 +105,7 @@ export function SourcedStats() {
           <p className="mt-4 text-[0.95rem] leading-snug text-mist/85">{s.label}</p>
           <p className="mt-3 text-sm leading-relaxed text-shade">{s.notes}</p>
           <a href={s.sourceUrl} target="_blank" rel="noreferrer noopener" className="link mt-auto pt-5 text-sm">
-            {copy.curve.source}: {s.sourceTitle.split(" — ")[0]} · {copy.curve.asOf} {s.asOf}
+            {copy.curve.source}: {s.sourceTitle.split(": ")[0]} · {copy.curve.asOf} {s.asOf}
           </a>
         </Reveal>
       ))}

@@ -38,7 +38,7 @@ export default function Landing() {
       </section>
 
       <section aria-labelledby="story" className="mx-auto max-w-[1200px] px-4 py-20 md:px-8">
-        <SectionHead id="story" eyebrow={copy.story.eyebrow} title={<>Qubits, briefly — <em>and honestly labelled</em></>} />
+        <SectionHead id="story" eyebrow={copy.story.eyebrow} title={<>Qubits, briefly, <em>and honestly labelled</em></>} />
         <div className="mt-12 grid gap-4 lg:grid-cols-2">
           <DoublingGrid />
           <SuperpositionArrow />

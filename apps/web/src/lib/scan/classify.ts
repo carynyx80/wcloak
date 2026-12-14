@@ -27,7 +27,7 @@ export function classifyEvm(facts: EvmChainFacts[]): Result {
   if (contractOn.length && !sentOn.length && !delegatedOn.length) {
     return {
       verdict: "na",
-      reasons: contractOn.map((f) => `On ${f.chain} this address is a contract. Contracts have no private key; their safety depends on their code and on whoever controls them.`),
+      reasons: contractOn.map((f) => `On ${f.chain} this address is a contract. Contracts have no private key. Their safety depends on their code and on whoever controls them.`),
       fixes: ["Check the keys that control this contract (owners, signers) with this scanner instead."],
     };
   }
@@ -49,7 +49,7 @@ export function classifyEvm(facts: EvmChainFacts[]): Result {
     reasons: facts.map((f) => `No transaction sent from it on ${f.chain} (nonce 0). Only the hash of its public key is on chain.`),
     fixes: [
       "The first transaction you send from this address will reveal its public key. Plan that moment: send everything at once to protected storage.",
-      "Balances alone don't expose the key; receiving is safe.",
+      "Receiving is safe. A balance alone does not expose the key.",
     ],
   };
 }
@@ -77,7 +77,7 @@ export function sats(n: number) {
 const BTC_FIXES_EXPOSED = [
   "Move the coins to a fresh address type that hides the key behind a hash (P2WPKH, bc1q…) and has never spent.",
   "Never receive to an address again after spending from it.",
-  "Follow Bitcoin's post-quantum proposals (for example BIP-360) as they mature; none is activated today.",
+  "Follow Bitcoin's post-quantum proposals (for example BIP-360) as they mature. None is active today.",
 ];
 
 export function classifyBtc(f: BtcFacts): Result {

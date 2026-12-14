@@ -49,19 +49,19 @@ export function StatusApp() {
     <div className="space-y-6">
       {!isDeployed && <Panel tone="warn">{S.notDeployed}</Panel>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label={S.head}>{d ? <span className="tnum">{d.chainHead?.toLocaleString("en-US") ?? "—"}</span> : <Skeleton className="h-8 w-28" />}</Tile>
-        <Tile label={S.indexed}>{d ? <span className="tnum">{d.indexedBlock?.toLocaleString("en-US") ?? "—"}</span> : <Skeleton className="h-8 w-28" />}</Tile>
+        <Tile label={S.head}>{d ? <span className="tnum">{d.chainHead?.toLocaleString("en-US") ?? S.unknown}</span> : <Skeleton className="h-8 w-28" />}</Tile>
+        <Tile label={S.indexed}>{d ? <span className="tnum">{d.indexedBlock?.toLocaleString("en-US") ?? S.unknown}</span> : <Skeleton className="h-8 w-28" />}</Tile>
         <Tile label={S.lag} tone={d?.lagBlocks == null ? undefined : d.lagBlocks < 20 ? "ok" : d.lagBlocks < 200 ? "warn" : "bad"}>
           {d ? (
             <span className="tnum">
-              {d.lagBlocks?.toLocaleString("en-US") ?? "—"} <span className="text-base text-shade">{S.blocks}</span>
+              {d.lagBlocks == null ? S.unknown : <>{d.lagBlocks.toLocaleString("en-US")} <span className="text-base text-shade">{S.blocks}</span></>}
             </span>
           ) : (
             <Skeleton className="h-8 w-20" />
           )}
         </Tile>
         <Tile label={S.relay} tone={d?.relay ? (d.relay.ok && !d.relay.lowFloat ? "ok" : "warn") : undefined}>
-          {d ? d.relay ? <span className="tnum">{Number(formatEther(BigInt(d.relay.balanceWei))).toFixed(4)} ETH</span> : "—" : <Skeleton className="h-8 w-24" />}
+          {d ? d.relay ? <span className="tnum">{Number(formatEther(BigInt(d.relay.balanceWei))).toFixed(4)} ETH</span> : S.unknown : <Skeleton className="h-8 w-24" />}
         </Tile>
       </div>
       <section className="card p-5 sm:p-7" aria-labelledby="rpc">

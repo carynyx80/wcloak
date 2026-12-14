@@ -199,7 +199,7 @@ const signature: Page = {
     { type: "h2", text: "Why one signature is safe" },
     {
       type: "p",
-      text: "After one signature, an observer can compute any later step of any chain. To forge a different message they would need to raise some message digit, which they can, but raising a digit lowers the checksum, and lowering a checksum digit needs an earlier step of a checksum chain. That step was never revealed, and the hash cannot be reversed. So a single signature gives a forger nothing to work with.",
+      text: "After one signature, an observer can compute any later step of any chain. To forge a different message they must raise some message digit. They can, but raising a digit lowers the checksum, and a lower checksum digit needs an earlier step of a checksum chain. That step was never revealed, and the hash cannot be reversed. So one signature gives a forger nothing to work with.",
     },
     { type: "h2", text: "Why a second signature is dangerous" },
     {
@@ -209,7 +209,7 @@ const signature: Page = {
     {
       type: "callout",
       tone: "warn",
-      text: "**A key must never sign two different digests, on chain or off.** Signing the same digest twice is harmless; it produces the identical signature.",
+      text: "**A key must never sign two different digests, on chain or off.** Signing the same digest twice is harmless: it produces the identical signature.",
     },
     { type: "h2", text: "1,024 keys behind one root" },
     {
@@ -228,7 +228,7 @@ const signature: Page = {
       type: "cite",
       file: "WotsVerifier.sol",
       symbol: "function verify(bytes32 digest, bytes32 root",
-      note: "Rebuilds the 67 chain ends, the leaf, the path and the root. Malformed input returns false; it never reverts.",
+      note: "Rebuilds the 67 chain ends, the leaf, the path and the root. Malformed input returns false. It never reverts.",
     },
     {
       type: "cite",
@@ -260,7 +260,7 @@ const signature: Page = {
   notProtected: [
     "Signing outside the app. A second tool that signs with the same words and no shared ledger can sign two digests under one leaf. Use one signer per account.",
     "Restoring on a new device without the retire-and-rotate step. The +16 margin covers keys that were signed but never landed; it cannot know about signatures made elsewhere.",
-    "A weak device password on an exposed backup file. scrypt slows guessing; it does not stop it.",
+    "A weak device password on an exposed backup file. scrypt slows guessing. It does not stop it.",
     "A future break of Keccak-256 itself. Grover's algorithm gives at most a square-root speedup on hash preimages, which 256-bit outputs are sized to absorb, but no one can rule out new cryptanalysis.",
   ],
 };
@@ -487,7 +487,7 @@ const withdrawal: Page = {
     },
     {
       type: "p",
-      text: "Exit payouts are attempted token by token. If one token refuses the transfer, its balance stays in the vault and an `ExitTransfer` event records the failure; the other tokens still move. The closed account can retry with `claimClosed` later.",
+      text: "Exit payouts are attempted token by token. If one token refuses the transfer, its balance stays in the vault and an `ExitTransfer` event records the failure. The other tokens still move. The closed account can retry with `claimClosed` later.",
     },
     {
       type: "cite",
@@ -497,7 +497,7 @@ const withdrawal: Page = {
     { type: "h2", text: "Why anyone may call cancelExit" },
     {
       type: "p",
-      text: "A cancel is authorized by a one-time signature over the account, its root and the exit nonce. The signature is the permission; the sender adds nothing. So a cancel can be sent by your own wallet, by the Qcloak relay, or by any friend's funded wallet using calldata you copy. This matters most when your wallet key is the thing that was compromised, or when you hold no ETH for gas.",
+      text: "A cancel is authorized by a one-time signature over the account, its root and the exit nonce. The signature is the permission. The sender adds nothing. So a cancel can be sent by your own wallet, by the Qcloak relay, or by any friend's funded wallet using calldata you copy. This matters most when your wallet key is the thing that was compromised, or when you hold no ETH for gas.",
     },
     {
       type: "cite",
@@ -638,7 +638,7 @@ const verify: Page = {
     {
       type: "callout",
       tone: "info",
-      text: "What the proof is worth: it shows the deployed verifier accepts and rejects these 28 inputs, and that the bytecode matches a published build. It does not prove the code is free of bugs. The router admin can repoint the router at any time; the vault's verifier cannot change.",
+      text: "What the proof is worth: it shows the deployed verifier accepts and rejects these 28 inputs, and that the bytecode matches a published build. It does not prove the code is free of bugs. The router admin can repoint the router at any time. The vault's verifier cannot change.",
     },
     { type: "h2", text: "The offline file" },
     {
@@ -677,7 +677,7 @@ const verify: Page = {
   notProtected: [
     "Bugs that the vectors do not exercise. Passing 28 vectors is evidence, not a proof of correctness.",
     "A dishonest RPC. If the endpoint lies about bytecode or call results, the checks are only as good as it is. Use an RPC you trust, or compare two.",
-    "The web app you are using to read this. Hash checks cover the contracts, not the JavaScript served to your browser. The offline file narrows that gap but you still have to obtain it once.",
+    "The web app you are using to read this. Hash checks cover the contracts, not the JavaScript served to your browser. The offline file narrows that gap, but you still have to get it once.",
     "Anything about the router's future state. It reflects the admin's choices at the block you checked.",
   ],
 };

@@ -1,6 +1,6 @@
-# Launch drafts — for owner review
+# Launch drafts for owner review
 
-> **Nothing in this file has been posted, scheduled or sent.** These are drafts for the owner to edit and approve. Replace `<SITE>` with the production URL and `<CONTRACTS>` with the `/contracts` link once mainnet addresses exist.
+> **Nothing in this file has been posted, scheduled or sent.** These are drafts for the owner to edit and approve. They post from the project account, [@qcloakx](https://x.com/qcloakx). Replace `<SITE>` with the production URL and `<CONTRACTS>` with the `/contracts` link once mainnet addresses exist.
 >
 > Before posting anything:
 > - Keep the "unaudited" line in every post until an audit report is linked from `brand.audit.reportUrl`.
@@ -11,7 +11,7 @@
 
 ---
 
-## 1. Announcement thread (X)
+## 1. Announcement thread (X, from @qcloakx)
 
 **1/**
 Qcloak is live on Robinhood Chain.
@@ -126,6 +126,7 @@ Address and on-chain supply: <SITE>/token
 ## 7. Review checklist
 
 - [ ] URLs replaced and opened
+- [ ] Posted from @qcloakx, and the handle matches `brand.links.x`
 - [ ] Unaudited line present where funds are mentioned
 - [ ] No figures without a link to their source page
 - [ ] No mention of any other product

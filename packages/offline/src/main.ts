@@ -68,7 +68,7 @@ function render() {
 
     <section class="card" aria-labelledby="vec">
       <div class="eyebrow" id="vec">A · Test vectors via eth_call</div>
-      <div class="summary"><span class="big" id="score">–/${D.vectors.length}</span><span class="muted" id="blk">Not run yet.</span></div>
+      <div class="summary"><span class="big" id="score">…/${D.vectors.length}</span><span class="muted" id="blk">Not run yet.</span></div>
       <div class="grid" id="grid"></div>
     </section>
 
@@ -83,7 +83,7 @@ function render() {
       <ul class="notes">
         <li>A full ${D.vectors.length}/${D.vectors.length} means the verifier at that address accepts the valid signatures and rejects the corrupted ones, at that block.</li>
         <li>A code-hash match means the deployed bytecode equals what the published source compiles to. It does not mean the source is correct.</li>
-        <li>The vault's verifier address is immutable. The router's admin can point schemes elsewhere; check the router separately.</li>
+        <li>The vault's verifier address is immutable. The router's admin can point schemes elsewhere, so check the router separately.</li>
         <li>Your RPC answers every question here. Use one you trust, or your own node.</li>
       </ul>
     </section>
@@ -106,7 +106,7 @@ function setupForm() {
     $("#addrNote").textContent = n
       ? a.WotsVerifier
         ? `Address from the deployment record bundled in this file.`
-        : `No deployment record for this network was bundled in this file. Paste the verifier address from /contracts.`
+        : `This file has no deployment record for this network. Paste the verifier address from /contracts.`
       : `Paste the verifier address for the chain your RPC serves.`;
   };
   net.addEventListener("change", sync);
@@ -191,11 +191,11 @@ async function run() {
     const published = D.hashes.chainId === chainId ? D.hashes.contracts : [];
     $("#codeNote").textContent = published.length
       ? `Build hashes published for chain ${chainId} at block ${D.hashes.blockNumber ?? "?"}${D.hashes.gitCommit ? `, commit ${D.hashes.gitCommit.slice(0, 10)}` : ""}.`
-      : `No build hashes for chain ${chainId} are bundled in this file, so hashes are shown without a comparison.`;
+      : `This file has no build hashes for chain ${chainId}, so hashes are shown without a comparison.`;
     const rows: string[] = [];
     for (const name of NAMES) {
       const a = addrs[name];
-      if (!a || !isAddr(a)) { rows.push(`<tr><td>${name}</td><td class="muted">unknown</td><td class="muted">–</td><td><span class="pill na">not checked</span></td></tr>`); continue; }
+      if (!a || !isAddr(a)) { rows.push(`<tr><td>${name}</td><td class="muted">unknown</td><td class="muted">none</td><td><span class="pill na">not checked</span></td></tr>`); continue; }
       try {
         const code = await rpcCall(url, "eth_getCode", [a, block]);
         const pub = published.find((p) => p.name === name);
@@ -208,7 +208,7 @@ async function run() {
       }
     }
     $("#codes").innerHTML = rows.join("");
-    state.textContent = matched === D.vectors.length ? "Done. Every vector matched." : "Done. Some vectors did not match; see the grid.";
+    state.textContent = matched === D.vectors.length ? "Done. Every vector matched." : "Done. Some vectors did not match. See the grid.";
   } catch (e) {
     state.innerHTML = `<span class="err">${esc((e as Error).message || "The RPC did not answer.")}</span>`;
     paintGrid(D.vectors.map(() => "idle"));

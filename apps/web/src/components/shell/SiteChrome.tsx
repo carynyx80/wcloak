@@ -147,6 +147,18 @@ export function SiteFooter() {
           <p className="mt-3 text-sm leading-relaxed text-shade">{copy.footer.line}</p>
           <div className="mt-5 flex items-center gap-1">
             <ReplayIntroLink withLabel />
+            {brand.links.x && (
+              <a
+                href={brand.links.x}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={copy.nav.x}
+                title={copy.nav.x}
+                className="inline-flex size-10 items-center justify-center rounded-xl text-shade hover:bg-weave-2 hover:text-mist"
+              >
+                {Icon.x("size-4")}
+              </a>
+            )}
           </div>
         </div>
         {cols.map((c) => (

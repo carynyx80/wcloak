@@ -33,7 +33,7 @@ export const copy = {
     unaudited: "Unaudited",
     unauditedTitle: "No independent audit report exists yet. Only deposit what you can afford to lose.",
     github: "Source on GitHub",
-    x: "X",
+    x: `${N} on X`,
     legal: "Legal",
     home: "Home",
   },
@@ -76,7 +76,7 @@ export const copy = {
       },
       {
         title: "A slow door for lost files",
-        body: "Lost your key file? Your wallet alone can request an exit. It unlocks after 14 days and stays open for 7. Anyone holding a one-time key can cancel it meanwhile.",
+        body: "Lost your key file? Your wallet alone can request an exit. It unlocks after 14 days and stays open for 7. Until it runs, anyone holding a one-time key can cancel it.",
       },
     ],
     toy: {
@@ -136,7 +136,7 @@ export const copy = {
     },
     shor: {
       title: "Shor, illustrated",
-      body: "Shor's algorithm turns factoring into finding the period of aˣ mod N. A quantum computer finds that period fast; here we find it by brute force for N = 15 so you can watch the arithmetic.",
+      body: "Shor's algorithm turns factoring into finding the period of aˣ mod N. A quantum computer finds that period fast. Here we find it by brute force for N = 15, so you can watch the arithmetic.",
       pick: "Pick a",
       period: "Period r",
       factors: "Factors",
@@ -145,7 +145,7 @@ export const copy = {
     },
     chain: {
       title: "Some locks don't open",
-      body: "A hash chain only runs forward. Step it as many times as you like; there is no button to go back, because nobody knows how to compute one. One-time signatures are built from 67 of these.",
+      body: "A hash chain only runs forward. Step it as often as you like. There is no way back, because nobody knows how to compute one. A one-time signature is built from 67 of these.",
       step: "Hash forward",
       back: "Step back",
       backNote: "No known method, classical or quantum, inverts keccak256. Grover's algorithm only speeds up guessing, which still leaves about 2¹²⁸ work for a 256-bit hash.",
@@ -203,7 +203,7 @@ export const copy = {
     description: "Create a one-time key tree, set your root, deposit, withdraw, rotate and manage exits.",
     notDeployed: {
       title: "The vault contracts are not deployed on this network yet",
-      body: "Keys are derived for one specific vault address, so creating a key has to wait until the contracts exist on chain. Everything here is wired and switches on as soon as the addresses are published.",
+      body: "Keys are tied to one vault address, so creating a key waits until the contracts exist on chain. This page switches on once the addresses are published.",
       contracts: "See the contracts page",
       proof: "See how the proof works",
     },
@@ -274,7 +274,7 @@ export const copy = {
       found: "Found your root at epoch",
       retireTitle: "Some keys were retired",
       retireBody:
-        "This device has no record of what you signed before. To stay safe, every key up to the highest used one plus 16 is now marked retired here. Rotating to a fresh tree is recommended.",
+        "This device has no record of what you signed before. To stay safe, every key up to the highest used one, plus 16 more, is now retired here. Rotate to a fresh tree next.",
     },
     unlock: {
       title: "Unlock this device",
@@ -333,7 +333,7 @@ export const copy = {
     },
     exits: {
       title: "Wallet-only exit",
-      body: "If you lose your key file, your wallet alone can request an exit. It unlocks after 14 days and must be executed within 7 days after that. It moves every token and closes the account for good.",
+      body: "If you lose your key file, your wallet alone can request an exit. It unlocks after 14 days and must be executed within the next 7. It moves every token and closes the account for good.",
       to: "Send everything to",
       request: "Request exit",
       unlocksAt: "Unlocks",
@@ -349,7 +349,7 @@ export const copy = {
       cancelWallet: "Cancel with my wallet",
       cancelRelay: "Cancel via relay (no gas)",
       cancelCopy: "Copy raw calldata",
-      copyNote: "Paste into any funded wallet as a transaction to the vault. The signature is the authorization, so any sender works.",
+      copyNote: "Send it to the vault from any funded wallet. The signature is the authorization, so any sender works.",
       moveAll: "Then move everything to a new account",
     },
     activity: {
@@ -360,7 +360,7 @@ export const copy = {
     title: "Proof",
     description: "Run the 28 known-answer vectors against the live verifier, compare code hashes, read the admin state.",
     intro:
-      "Everything on this page runs from your browser against the RPC you choose. Results are never stored; run it again any time.",
+      "Everything on this page runs from your browser against the RPC you choose. Nothing is stored. Run it again any time.",
     worth: [
       "A vector match shows the deployed verifier agrees with the published specification on these 28 inputs. It does not prove it is correct on every input.",
       "The router's admin can repoint schemes. The vault does not read the router: it calls the verifier fixed in its own bytecode.",
@@ -393,11 +393,11 @@ export const copy = {
     who: "Who can change what",
     whoCols: ["Contract", "Who", "Can", "Cannot"],
     whoRows: [
-      ["Vault", "Nobody", "—", "Upgrade, pause, freeze, change the verifier, move user balances"],
+      ["Vault", "Nobody", "Nothing", "Upgrade, pause, freeze, change the verifier, move user balances"],
       ["Vault", "Owner", "Sweep tokens held above the sum of all user balances", "Touch any user balance"],
       ["Router", "Admin", "Point scheme 1 or 2 at a different verifier; hand over admin in two steps", "Affect the vault, which never reads the router"],
-      ["WOTS+ verifier", "Nobody", "—", "Anything: no owner, no storage"],
-      ["ECDSA verifier", "Nobody", "—", "Anything: no owner, no storage"],
+      ["WOTS+ verifier", "Nobody", "Nothing", "Anything: no owner, no storage"],
+      ["ECDSA verifier", "Nobody", "Nothing", "Anything: no owner, no storage"],
       ["Keys directory", "Each account", "Announce its own latest root", "Affect the vault or any other account"],
     ] as const,
     testnet: "Testnet",
@@ -417,14 +417,14 @@ export const copy = {
     description: "Paste a Bitcoin or EVM address and see whether its public key is already exposed.",
     placeholder: "0x…, bc1…, 1…, 3… or a raw public key",
     run: "Scan",
-    privacy: "Nothing is stored. Bitcoin lookups go through a 60-second cache; EVM lookups go straight from your browser to public RPCs.",
+    privacy: "Nothing is stored. Bitcoin lookups pass through a 60-second cache. EVM lookups go straight from your browser to public RPCs.",
     verdict: { exposed: "Exposed", hidden: "Hidden until spent", na: "Not applicable" },
     reasons: "Why",
     fixes: "What to do",
     facts: "Facts",
     invalid: "That doesn't look like a Bitcoin or EVM address or a public key.",
     btcUnavailable: "The Bitcoin lookup service is not configured for this deployment.",
-    error: "The lookup failed. The network or the RPC may be down; try again.",
+    error: "The lookup failed. The network or the RPC may be down. Try again.",
   },
   status: {
     title: "Status",
@@ -438,6 +438,7 @@ export const copy = {
     relay: "Relay float",
     events: "Last ten events",
     blocks: "blocks",
+    unknown: "Unknown",
     ok: "ok",
     down: "down",
     error: "The status API did not answer.",
@@ -452,7 +453,7 @@ export const copy = {
   },
   notFound: {
     title: "A cloak with nothing under it",
-    body: "This page doesn't exist. The fabric is here; whatever you were looking for isn't.",
+    body: "This page doesn't exist. The fabric is here. What you were looking for is not.",
     home: "Back to the start",
   },
   docs: {
@@ -462,7 +463,7 @@ export const copy = {
     cites: "Source",
     onThisPage: "On this page",
   },
-  guides: { title: "Guides", description: "Step-by-step: open a vault, scan an address, withdraw fresh, verify the build." },
+  guides: { title: "Guides", description: "Open a vault, scan an address, withdraw to a fresh address, verify the build." },
   answers: { title: "Answers", description: "Short answers, each linking to the deeper page." },
   legal: { title: "Legal", description: "Terms, risk notice and the Stock Token issuer disclaimer." },
   common: {

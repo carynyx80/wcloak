@@ -181,7 +181,7 @@ export function ProofApp() {
             <select className={inputCls} value={rpcOptions.some((o) => o.url === rpc) ? rpc : "custom"} onChange={(e) => e.target.value !== "custom" && setRpc(e.target.value)}>
               {rpcOptions.map((o) => (
                 <option key={o.url} value={o.url}>
-                  {o.label} — {new URL(o.url).host}
+                  {o.label} ({new URL(o.url).host})
                 </option>
               ))}
               <option value="custom">{P.rpcCustom}</option>

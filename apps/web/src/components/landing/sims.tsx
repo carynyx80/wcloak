@@ -421,7 +421,7 @@ export function ShorSim() {
       <div className="mt-5 rounded-2xl border border-seam bg-ink/40 p-4 font-mono text-sm leading-relaxed">
         {res.kind === "lucky" && (
           <p>
-            gcd({a}, {N}) = <span className="text-moon">{res.factor}</span> — a shares a factor with N already. {S.shor.factors}:{" "}
+            gcd({a}, {N}) = <span className="text-moon">{res.factor}</span>, so {a} already shares a factor with {N}. {S.shor.factors}:{" "}
             <span className="text-moon">
               {res.factor} × {N / res.factor}
             </span>

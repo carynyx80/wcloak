@@ -3,7 +3,7 @@ export const brand = {
   ticker: "$QCLOAK",
   tagline: "Pull a cloak over your keys.",
   domain: process.env.NEXT_PUBLIC_SITE_URL ?? "",
-  links: { x: "", github: "https://github.com/carynyx80/wcloak", docs: "/docs" },
+  links: { x: "https://x.com/qcloakx", github: "https://github.com/carynyx80/wcloak", docs: "/docs" },
   logo: { mark: "/brand/qcloak-mark-transparent.png", markOnInk: "/brand/qcloak-mark.png", og: "/brand/og.png" },
   theme: {
     ink: "#07080c",
