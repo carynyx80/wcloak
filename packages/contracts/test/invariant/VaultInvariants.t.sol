@@ -93,7 +93,9 @@ contract VaultHandler is CommonBase, StdCheats, StdUtils {
         address a = _actor(actorSeed);
         bytes32 r = trees[treeSeed % trees.length].root;
         vm.prank(a);
-        try vault.setRoot(r) {} catch {}
+        try vault.setRoot(r) {
+            calls["ok:setRoot"]++;
+        } catch {}
         _recordOwners();
     }
 
@@ -135,6 +137,7 @@ contract VaultHandler is CommonBase, StdCheats, StdUtils {
         vm.prank(a);
         vault.withdraw(tok, to, amount, leaf, sig);
         _recordConsume(root, leaf);
+        calls["ok:withdraw"]++;
     }
 
     /// Replays a consumed (root, leaf) with a fresh, valid signature over a different digest. Must always fail.
@@ -174,6 +177,7 @@ contract VaultHandler is CommonBase, StdCheats, StdUtils {
         vault.rotateRoot(newRoot, oldLeaf, oldSig, newLeaf, newSig);
         _recordConsume(oldRoot, oldLeaf);
         _recordConsume(newRoot, newLeaf);
+        calls["ok:rotate"]++;
     }
 
     function requestExit(uint256 actorSeed, uint256 toSeed) external {
@@ -195,6 +199,7 @@ contract VaultHandler is CommonBase, StdCheats, StdUtils {
         vm.prank(caller);
         vault.cancelExit(a, nonce, leaf, sig);
         _recordConsume(root, leaf);
+        calls["ok:cancel"]++;
     }
 
     function executeExit(uint256 actorSeed) external {
@@ -205,6 +210,7 @@ contract VaultHandler is CommonBase, StdCheats, StdUtils {
         try vault.executeExit() {
             if (ghostExecuted[a][nonce]) ++ghostDoublePay;
             ghostExecuted[a][nonce] = true;
+            calls["ok:executeExit"]++;
         } catch {}
         // a second execution of the same nonce must never succeed
         vm.prank(a);
@@ -352,8 +358,12 @@ contract VaultInvariantTest is Fixtures {
         }
     }
 
-    function afterInvariant() external view {
-        // run summary is visible with -vv via the handler's public call counters
-        handler.calls("withdraw");
+    /// Run summary (visible with -vv): successful state-changing actions in the last run.
+    function afterInvariant() external {
+        emit log_named_uint("ok setRoot", handler.calls("ok:setRoot"));
+        emit log_named_uint("ok withdraw", handler.calls("ok:withdraw"));
+        emit log_named_uint("ok rotate", handler.calls("ok:rotate"));
+        emit log_named_uint("ok cancel", handler.calls("ok:cancel"));
+        emit log_named_uint("ok executeExit", handler.calls("ok:executeExit"));
     }
 }
