@@ -52,6 +52,7 @@ export const copy = {
     eyebrow: `A vault on ${brand.chain.name}`,
     title: "Your wallet key is showing.",
     titleEm: "Cover it.",
+    statement: `Post-quantum security infrastructure on ${brand.chain.name}. Non-custodial vaults powered by WOTS+, Merkle commitments and dual-factor cryptographic authorization.`,
     body: `Every wallet signs with a key that a large enough quantum computer could recover from your public key. ${N} adds a second lock that runs on hashes alone: a one-time signature made on your device, checked by the vault on every withdrawal.`,
     ctaPrimary: "Open the vault",
     ctaSecondary: "Scan an address",
