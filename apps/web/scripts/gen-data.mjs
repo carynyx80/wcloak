@@ -24,8 +24,26 @@ if (!vectors || !Array.isArray(vectors.vectors) || vectors.vectors.length !== 28
 }
 writeFileSync(join(gen, "proof-vectors.json"), JSON.stringify(vectors) + "\n");
 
+// docs/build-hashes.json is written by packages/contracts/script/BuildHashes.ts:
+// { chainId, blockNumber, gitCommit, contracts: { [name]: { address, maskedCodeHash, immutableReferences } } }.
+// Normalised here to one list; the page compares only when chainId matches the active chain.
 const hashes = readJson(join(root, "docs/build-hashes.json"));
-writeFileSync(join(gen, "build-hashes.json"), JSON.stringify(hashes ?? { contracts: [] }, null, 2) + "\n");
+function normaliseHashes(h) {
+  if (!h) return { chainId: null, blockNumber: null, gitCommit: null, contracts: [] };
+  const entries = Array.isArray(h.contracts) ? h.contracts.map((c) => [c.name, c]) : Object.entries(h.contracts ?? {});
+  return {
+    chainId: h.chainId ?? null,
+    blockNumber: h.blockNumber ?? null,
+    gitCommit: h.gitCommit ?? null,
+    contracts: entries.map(([name, c]) => ({
+      name,
+      address: c.address ?? null,
+      codeHash: c.maskedCodeHash ?? c.codeHash,
+      immutables: c.immutableReferences ?? c.immutables ?? [],
+    })),
+  };
+}
+writeFileSync(join(gen, "build-hashes.json"), JSON.stringify(normaliseHashes(hashes), null, 2) + "\n");
 
 const deployments = {};
 for (const id of ["4663", "46630"]) {

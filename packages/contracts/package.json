@@ -9,9 +9,13 @@
     "fmt": "forge fmt",
     "fmt:check": "forge fmt --check",
     "snapshot": "forge snapshot",
-    "coverage": "forge coverage --no-match-coverage '(test|script|lib)/'",
+    "coverage": "forge coverage --no-match-coverage '(test|script|lib)/' --no-match-path 'test/fork/*' --report summary",
     "check-opcodes": "node script/check-opcodes.mjs",
-    "build-hashes": "node --experimental-strip-types script/BuildHashes.ts"
+    "build-hashes": "tsx script/BuildHashes.ts",
+    "measure-gas": "tsx script/measure-gas.ts",
+    "finalize-deployment": "node script/finalize-deployment.mjs",
+    "fixtures": "python3 test/fixtures/gen_fixtures.py",
+    "slither": "slither ."
   },
   "devDependencies": {
     "@types/node": "^22.20.8",

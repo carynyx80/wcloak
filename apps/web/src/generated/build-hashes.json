@@ -1,3 +1,6 @@
 {
+  "chainId": null,
+  "blockNumber": null,
+  "gitCommit": null,
   "contracts": []
 }

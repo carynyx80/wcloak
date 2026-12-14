@@ -1,10 +1,10 @@
 {
   "version": 1,
   "generatedBy": "packages/contracts/script/measure-gas.ts",
-  "measuredAt": "2026-12-14T11:27:20.159Z",
-  "commit": "e516b2d88f152e9432e3a537afabcf3620087aae",
-  "contractsSourceUncommitted": true,
-  "environment": "local EVM (anvil, chain 31337, evm_version shanghai), excludes Arbitrum L1 data component",
+  "measuredAt": "2026-12-14T11:28:34.527Z",
+  "commit": "b847147994178c95d62482ebc20f106a7d96ef8e",
+  "contractsSourceUncommitted": false,
+  "environment": "local EVM (anvil --hardfork shanghai, chain 31337; contracts compiled for evm_version shanghai), excludes Arbitrum L1 data component",
   "compiler": {
     "evmVersion": "shanghai",
     "optimizer": true,
@@ -12,7 +12,7 @@
     "solc": "0.8.26+commit.8a97fa7a",
     "viaIR": false
   },
-  "note": "local EVM, excludes Arbitrum L1 data component. Robinhood Chain (Arbitrum Orbit) adds an L1 data fee that depends on calldata size and L1 prices; testnet/fork numbers (spec V12) are pending because the Robinhood Chain RPC is not reachable from the build container.",
+  "note": "local EVM, excludes Arbitrum L1 data component. Robinhood Chain (Arbitrum Orbit) adds an L1 data fee that depends on calldata size and L1 prices; testnet/fork numbers (spec V12) are pending because the Robinhood Chain RPC is not reachable from the build container. Measured under Shanghai gas rules; under Prague's EIP-7623 calldata floor (anvil's default hardfork) a ~2.7 kB signature call has a higher minimum cost, so the best-case verify figure would rise.",
   "units": "gas",
   "tx": {
     "description": "full transaction gas on anvil: receipt gasUsed (includes 21000 intrinsic + calldata + execution) and eth_estimateGas",
@@ -57,8 +57,8 @@
     },
     "allF_best": {
       "digest": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-      "estimate": 124630,
-      "gasUsed": 124630,
+      "estimate": 91507,
+      "gasUsed": 91507,
       "calldataBytes": 2692
     },
     "pattern_mixed": {

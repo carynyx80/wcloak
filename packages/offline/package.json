@@ -1,0 +1,19 @@
+{
+  "name": "@qcloak/offline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Single-file offline verifier: 28 proof vectors + build hashes against an RPC the user types.",
+  "scripts": {
+    "gen": "node scripts/gen-data.mjs",
+    "build": "node scripts/gen-data.mjs && vite build && node scripts/publish.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^8.4.3",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^3.2.7"
+  }
+}

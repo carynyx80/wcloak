@@ -62,7 +62,7 @@ async function main() {
   const wots = dep.addresses.WotsVerifier as Address;
 
   // anvil's default unlocked accounts #5 (user) and #6 (relayer)
-  const [, , , , , user, relayer] = (await pc.request({ method: "eth_accounts" })) as Address[];
+  const [, , , , , user, relayer] = (await pc.request({ method: "eth_accounts" } as never)) as Address[];
   const wc = createWalletClient({ chain: foundry, transport: http(rpcUrl) });
   const t0 = tree(0);
   const t2 = tree(2);
@@ -131,10 +131,11 @@ async function main() {
     measuredAt: new Date().toISOString(),
     commit,
     contractsSourceUncommitted: dirty,
-    environment: "local EVM (anvil, chain 31337, evm_version shanghai), excludes Arbitrum L1 data component",
+    environment:
+      "local EVM (anvil --hardfork shanghai, chain 31337; contracts compiled for evm_version shanghai), excludes Arbitrum L1 data component",
     compiler: dep.compiler,
     note:
-      "local EVM, excludes Arbitrum L1 data component. Robinhood Chain (Arbitrum Orbit) adds an L1 data fee that depends on calldata size and L1 prices; testnet/fork numbers (spec V12) are pending because the Robinhood Chain RPC is not reachable from the build container.",
+      "local EVM, excludes Arbitrum L1 data component. Robinhood Chain (Arbitrum Orbit) adds an L1 data fee that depends on calldata size and L1 prices; testnet/fork numbers (spec V12) are pending because the Robinhood Chain RPC is not reachable from the build container. Measured under Shanghai gas rules; under Prague's EIP-7623 calldata floor (anvil's default hardfork) a ~2.7 kB signature call has a higher minimum cost, so the best-case verify figure would rise.",
     units: "gas",
     tx: {
       description: "full transaction gas on anvil: receipt gasUsed (includes 21000 intrinsic + calldata + execution) and eth_estimateGas",

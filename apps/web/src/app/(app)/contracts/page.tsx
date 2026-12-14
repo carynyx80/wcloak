@@ -10,7 +10,8 @@ import { LiveStatus } from "@/components/contracts/LiveStatus";
 export const metadata = pageMeta({ title: copy.contracts.title, description: copy.contracts.description, path: "/contracts" });
 
 type Rec = { contracts?: Record<string, { address?: string }>; [k: string]: unknown };
-const published = ((buildHashes as { contracts?: { name: string; codeHash: string }[] }).contracts ?? []) as { name: string; codeHash: string }[];
+const hashFile = buildHashes as { chainId: number | null; contracts: { name: string; codeHash: string }[] };
+const published = hashFile.chainId === activeChain.id ? hashFile.contracts : [];
 
 export default function ContractsPage() {
   const testnet = (deploymentRecords as Record<string, Rec>)[String(robinhoodTestnet.id)];

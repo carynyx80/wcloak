@@ -1,0 +1,13 @@
+## contracts
+
+| # | Status | Evidence / reason |
+|---|---|---|
+| V3 | **Deferred** — RPC not reachable from build container | No probe deploy on 46630 possible. Contracts compile and are tested with `evm_version = shanghai` (spec default); local measurement used `anvil --hardfork shanghai`. To do: deploy a shanghai probe and a cancun `MCOPY` probe on 46630 (`forge create --rpc-url $RH_RPC_TESTNET ...`) and record results here. |
+| V4 | **Deferred** — RPC/explorer not reachable from build container | Planned command: `forge script script/Deploy.s.sol --rpc-url $RH_RPC_TESTNET --broadcast --verify --verifier blockscout --verifier-url https://explorer.testnet.chain.robinhood.com/api/`. Not run. |
+| V7 | **Deferred** — RPC not reachable from build container | Fork suite `packages/contracts/test/fork/RobinhoodFork.t.sol` written (WETH, USDG round trips; ≥2 Stock Tokens from `RH_STOCK_TOKENS` deposit → withdraw → exit, logs any `ExitTransfer ok=false`). Skipped locally: `forge test --match-path test/fork/RobinhoodFork.t.sol` → 0 passed, 4 skipped (2026-12-14). Vault behaviour for a reverting/false-returning token is covered by local adversarial tests (exit closes, `ok=false`, balance claimable later). |
+| V11 | **Not verified here** (no access to Safe deployment data for 4663 from the build container) | Contracts do not depend on it: `VAULT_OWNER` and `ROUTER_ADMIN` are plain addresses passed to `Deploy.s.sol`; the router admin transfer is two-step (`transferAdmin` → `acceptAdmin`), so a multisig can be installed later. Choose Safe vs. other multisig at deployment time and record it here. |
+| V12 | **Partially measured (local only); on-chain deferred** — RPC not reachable | `docs/measurements.json` (2026-12-14, `script/measure-gas.ts`, anvil --hardfork shanghai, commit recorded in file): verify all-0 204,597 / all-f 91,507 tx gas; withdraw 224,399; rotateRoot 366,663; cancelExit 163,917. Explicitly excludes Arbitrum's L1 data component. Testnet/fork `eth_estimateGas` still to do. Observation: on anvil's default (Prague) rules the all-f verify tx cost 124,630 because of the EIP-7623 calldata floor. |
+
+Other build facts (contracts, 2026-12-14):
+- `binaries.soliditylang.org` is blocked by the proxy; solc 0.8.26 was taken from the official GitHub release asset `ethereum/solidity` `v0.8.26/solc-static-linux` (sha256 `d5f23436f443edb85d8e76906d12f0a86ce0490e7663a9e608efeb7a93f149ef`, `solc --version` → `0.8.26+commit.8a97fa7a.Linux.g++`) into `~/.svm/0.8.26/`. Compare that sha256 with the official `list.json` entry before a production deploy.
+- OpenZeppelin Contracts cloned at tag `v5.1.0` (package.json version 5.1.0), forge-std at v1.18.0.

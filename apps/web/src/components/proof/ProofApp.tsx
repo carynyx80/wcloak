@@ -18,8 +18,9 @@ const P = copy.proof;
 type Vector = { no: number; corruption: string; expected: boolean; digest: Hex; root: Hex; leaf: number; sig: Hex };
 const vectors = (vectorsFile as { vectors: Vector[] }).vectors;
 
-type BuildHash = { name: string; address?: string; codeHash: Hex; immutables?: { start: number; length: number }[] };
-const published: BuildHash[] = ((buildHashes as { contracts?: BuildHash[] }).contracts ?? []) as BuildHash[];
+type BuildHash = { name: string; address?: string | null; codeHash: Hex; immutables?: { start: number; length: number }[] };
+const hashFile = buildHashes as { chainId: number | null; contracts: BuildHash[] };
+const published: BuildHash[] = hashFile.chainId === activeChain.id ? hashFile.contracts : [];
 
 type Row = { status: "pending" | "match" | "mismatch" | "unavailable"; got?: boolean };
 
