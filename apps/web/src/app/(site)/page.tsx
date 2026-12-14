@@ -3,6 +3,7 @@ import { copy } from "@qcloak/config";
 import { pageMeta } from "@/lib/meta";
 import { Intro } from "@/components/intro/Intro";
 import { Hero } from "@/components/landing/Hero";
+import { FilmSection } from "@/components/landing/FilmSection";
 import { BurnToy } from "@/components/landing/BurnToy";
 import { Reveal, SectionHead } from "@/components/landing/parts";
 import { CircuitEditor, DoublingGrid, EntangledPair, HashChain, ShorSim, SuperpositionArrow } from "@/components/landing/sims";
@@ -20,6 +21,7 @@ export default function Landing() {
       </noscript>
       <Intro />
       <Hero />
+      <FilmSection />
 
       <section aria-labelledby="lock" className="mx-auto max-w-[1200px] px-4 py-20 md:px-8 md:py-28">
         <SectionHead id="lock" eyebrow={copy.lock.eyebrow} title={copy.lock.title} body={copy.lock.body} />

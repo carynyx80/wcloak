@@ -118,6 +118,7 @@
     if (buf) segs.push({ t: buf, em }); return segs;
   }
   /** lines appear letter by letter at exactly t0 (first glyph moves on the next frame), leave from t1 */
+  const HL = []; // debug: headlines with visible glyphs this frame
   function headline(lines, t0, t1, o = {}) {
     if (T < t0 || (t1 != null && T > t1 + 1.4)) return;
     const size = o.size || (V ? 84 : 76), lh = size * 1.16, accent = o.accent || P.moon;
@@ -140,6 +141,7 @@
         let ko = 0; if (t1 != null) { const e0 = t1 + idx * 0.008; ko = ei3(pr(T, e0, e0 + 0.42)); }
         const a = Math.min(1, k * 1.4) * (1 - ko);
         idx++; if (a <= 0.003) continue;
+        if (!HL.includes(t0)) HL.push(t0);
         x.globalAlpha = a; x.font = c.f; x.fillStyle = c.col;
         x.fillText(c.ch, x0 + c.x, base + (1 - k) * size * 0.95 - ko * size * 0.9);
       }
@@ -293,7 +295,7 @@
     glow("moon", W / 2, L.pos[0].y + L.h / 2 - L.lh / 2, L.lineW * 0.7, 0.05 + 0.1 * swell);
     drawHex(L, (i) => {
       if (i >= typed) return null;
-      const age = (typed - i) / n * 2.7; const hot = Math.exp(-age * 7);
+      const age = T - (0.3 + (i / n) * 2.7); const hot = Math.exp(-Math.max(0, age) * 7);
       const a = (0.55 + 0.35 * swell) * (1 - out);
       return { a: Math.min(1, a + hot * 0.5), col: i < 2 ? P.shade : hot > 0.3 ? P.mist : P.moon, glow: hot * 0.6 + 0.05 * swell, gcol: "moon" };
     });
@@ -305,7 +307,7 @@
     }
     const top = L.pos[0].y - L.lh * 1.4, left = W / 2 - L.lineW / 2;
     const la = eo3(pr(T, 0.2, 1.0)) * (1 - out);
-    label("Public key  ·  secp256k1  ·  65 bytes", left, top, { a: la * 0.9 });
+    label(V ? "Public key" : "Public key  ·  secp256k1  ·  65 bytes", left, top, { a: la * 0.9 });
     chip("example key", left + L.lineW, top - 6, P.shade, la, "right");
     seamH(left, left + L.lineW * eo4(pr(T, 0.2, 1.4)), top + 18, P.mist, 0.16 * (1 - out));
     x.restore();
@@ -314,12 +316,13 @@
 
   // ---- 2: exposure (6 to 14) ----
   function L2() {
-    if (V) return { card: { x: 540, y: 900, w: 860, h: 520 }, key: hexLayout("pub2", PUB, 540, 1520, 30, 26) };
-    return { card: { x: 560, y: 650, w: 600, h: 560 }, key: hexLayout("pub2", PUB, 1370, 650, 24, 32) };
+    if (V) return { card: { x: 540, y: 930, w: 880, h: 720 }, key: hexLayout("pub2", PUB, 540, 1580, 30, 26, 2) };
+    return { card: { x: 560, y: 650, w: 600, h: 560 }, key: hexLayout("pub2", PUB, 1370, 650, 26, 26, 2) };
   }
   function sigLayout(cd) {
     const size = V ? 21 : 16; const cols = 32;
-    return hexLayout("sig" + (V ? "v" : "h"), SIG, cd.x, cd.y + cd.h / 2 - (V ? 120 : 112), size, cols, 8);
+    font(size, 400, MONO); const cw = x.measureText("0").width; const lw = cols * cw + 3 * cw * 0.65;
+    const pad = V ? 40 : 34; return hexLayout("sig" + (V ? "v" : "h"), SIG, cd.x - cd.w / 2 + pad + lw / 2, cd.y + cd.h / 2 - (V ? 120 : 112), size, cols, 8);
   }
   function card(cd, t, o) {
     // transaction card. o: press, sent, sigK, dim
@@ -402,7 +405,7 @@
     drawHex(K, (i) => ({ a: 0.08 * slotA, col: P.shade }));
     // glowing connector from 10.0
     const lk = eo4(pr(T, 10.0, 10.8));
-    const A0 = V ? [cd.x, cd.y + cd.h / 2 + cardY] : [cd.x + cd.w / 2, cd.y + 140];
+    const S0 = S.pos[64]; const A0 = V ? [cd.x, cd.y + cd.h / 2 + cardY] : [cd.x + cd.w / 2, S0.y];
     const B0 = V ? [W / 2, ky0] : [kx0, ky0 + kh / 2];
     if (lk > 0) {
       const ctrl = V ? [[A0[0] - 160, A0[1] + 60], [B0[0] + 160, B0[1] - 60]] : [[A0[0] + 120, A0[1]], [B0[0] - 120, B0[1]]];
@@ -412,7 +415,7 @@
       x.stroke(); x.restore();
       glow("moon", A0[0], A0[1], 30, lk * (1 - out)); glow("moon", B0[0], B0[1], 30 * lk, lk * (1 - out));
       for (let b = 0; b < 3; b++) { const u = ((T - 10.4) * 0.5 + b / 3) % 1; if (T > 10.4) { const [px, py] = bez(u); glow("moon", px, py, 26, 0.9 * (1 - out)); } }
-      text("recoverable from any signature", (A0[0] + B0[0]) / 2, (A0[1] + B0[1]) / 2 + (V ? 0 : -24), { size: V ? 22 : 16, fam: MONO, col: P.moon, a: lk * (1 - out) * 0.85, align: "center", base: V ? "middle" : "alphabetic" });
+      text("recoverable from any signature", V ? W / 2 + 40 : (A0[0] + B0[0]) / 2, V ? (A0[1] + B0[1]) / 2 - 24 : Math.max(A0[1], B0[1]) + 46, { size: V ? 22 : 16, fam: MONO, col: P.moon, a: lk * (1 - out) * 0.85, align: V ? "left" : "center", base: V ? "middle" : "alphabetic" });
     }
     // flying threads
     for (let i = 0; i < 130; i++) {
@@ -435,8 +438,8 @@
   // ---- 3: threat (14 to 21.75) ----
   const STABS = [19.0, 20.0, 21.0, 21.5];
   function L3() {
-    if (V) return { grid: { x: 540, y: 960, s: 640 }, key: hexLayout("pub3", PUB, 540, 1560, 28, 26), priv: hexLayout("priv3", PRIV, 540, 1560, 34, 16) };
-    return { grid: { x: 560, y: 650, s: 540 }, key: hexLayout("pub3", PUB, 1370, 650, 24, 32), priv: hexLayout("priv3", PRIV, 1370, 650, 32, 16) };
+    if (V) return { grid: { x: 540, y: 960, s: 640 }, key: hexLayout("pub3", PUB, 540, 1560, 30, 26, 2), priv: hexLayout("priv3", PRIV, 540, 1560, 34, 16) };
+    return { grid: { x: 560, y: 650, s: 540 }, key: hexLayout("pub3", PUB, 1370, 650, 26, 26, 2), priv: hexLayout("priv3", PRIV, 1370, 650, 32, 16) };
   }
   const qStep = (t) => clamp(Math.floor((t - 14.5) / 0.5) + 1, 0, 10); // 1 qubit -> 10 qubits at 19.0
   function crackSegs(si, cx, cy, sz) {
@@ -471,10 +474,10 @@
       const px = lerp(gx0 + pc * G.s / pcols, gx0 + c * G.s / cols, split), py = lerp(gy0 + prr * G.s / prows, gy0 + r * G.s / rows, split);
       const cxp = px + cw / 2, cyp = py + ch / 2;
       const amp = 0.5 + 0.5 * Math.sin((cxp - gx0) / G.s * Math.PI * 6 - T * 5.0 + (cyp - gy0) / G.s * 2.0);
-      const per = waveOn * amp; const rad = Math.min(cw, ch) * 0.34;
-      x.globalAlpha = ga * (0.25 + 0.75 * (0.35 + 0.65 * per));
-      x.fillStyle = per > 0.75 ? P.mist : P.moon;
-      x.beginPath(); x.arc(cxp, cyp, Math.max(1.2, rad * (0.55 + 0.45 * per)), 0, Math.PI * 2); x.fill();
+      const per = waveOn * amp; const rad = Math.min(cw, ch) * 0.3;
+      x.globalAlpha = ga * (0.3 + 0.55 * per);
+      x.fillStyle = per > 0.93 ? P.mist : P.moon;
+      x.beginPath(); x.arc(cxp, cyp, Math.max(1.2, rad * (0.5 + 0.5 * per)), 0, Math.PI * 2); x.fill();
       if (n <= 64) { // phase needle
         x.strokeStyle = rgba(P.ink, 0.9); x.lineWidth = Math.max(1, rad * 0.12); const ang = T * 2 + i;
         x.beginPath(); x.moveTo(cxp, cyp); x.lineTo(cxp + Math.cos(ang) * rad * 0.7, cyp + Math.sin(ang) * rad * 0.7); x.stroke();
@@ -536,7 +539,7 @@
     const lw = size * (638 / 638);
     x.save();
     if (reveal < 1 && seamY != null) { x.beginPath(); x.rect(cx - lw, seamY - size * 1.2 * reveal, lw * 2, size * 1.2 * reveal + 1); x.clip(); }
-    glow("moon", cx, cy, size * 0.9, 0.18 * a);
+    glow("moon", cx, cy, size * 0.9, 0.08 * a);
     x.globalAlpha = a; x.drawImage(logo, cx - lw / 2, cy - size / 2, lw, size); x.restore();
   }
   function wordmark(cx, base, size, t0, a = 1) {
@@ -571,7 +574,7 @@
   // ---- 5: the drop (24 to 34) ----
   function L5() {
     if (V) return { lat: { x: 540, y: 1080, s: 840 }, ctr: { x: 540, y: 1640 }, root: { x: 540, y: 1745 }, key: hexLayout("pub5", PUB, 540, 1080, 44, 14, 2) };
-    return { lat: { x: 960, y: 655, s: 560 }, ctr: { x: 380, y: 660 }, root: { x: 1545, y: 660 }, key: hexLayout("pub5", PUB, 960, 640, 40, 52, 4) };
+    return { lat: { x: 960, y: 655, s: 560 }, ctr: { x: 400, y: 860 }, root: { x: 1520, y: 860 }, key: hexLayout("pub5", PUB, 960, 560, 40, 52, 4) };
   }
   const rowT = (r) => 24.5 + r * 0.125;
   const counterAt = (t) => (t < 24.5 ? 0 : Math.min(1024, 32 * (Math.floor((t - 24.5) / 0.125) + 1)));
@@ -727,7 +730,8 @@
       const LA = L.lat; const [br, bc] = L.burn; const cs = LA.s / 32;
       const cellX = LA.x - LA.s / 2 + (bc + 0.5) * cs, cellY = LA.y - LA.s / 2 + (br + 0.5) * cs;
       const z = eio3(pr(T, 40.4, 41.0)) * (1 - eio3(pr(T, 42.6, 43.6)));
-      x.save(); cam(lerp(0.85, 0.85, 0) + 0.15 * lk + 1.2 * z, 0, 0, 0, lerp(W / 2, cellX, z), lerp(H / 2, cellY, z));
+      const ZM = V ? 1.15 : 1.28;
+      x.save(); cam((0.85 + 0.15 * lk) * (1 + (ZM - 1) * z), 0, z * (V ? 40 : 90), 0, lerp(W / 2, cellX, z), lerp(H / 2, cellY, z));
       const idx = br * 32 + bc; const burnK = pr(T, 41.0, 41.25); const stitch = eo3(pr(T, 41.6, 42.3));
       lattice(LA.x, LA.y, LA.s, {
         a: lk, gridA: 0.12,
@@ -742,7 +746,7 @@
         if (stitch > 0.5) { const s2 = (stitch - 0.5) * 2; x.beginPath(); x.moveTo(cellX + h, cellY - h); x.lineTo(cellX + h - 2 * h * s2, cellY - h + 2 * h * s2); x.stroke(); }
         x.restore();
       }
-      burst(500, 70, cellX, cellY, 41.0, { cols: [P.ember, P.lamp, P.ember], speed: 260, drag: 2.2, g: 260, life: 1.4, w: 1.2 });
+      burst(500, 90, cellX, cellY, 41.0, { cols: [P.ember, P.lamp, P.ember], speed: 520, drag: 2.4, g: 420, life: 1.5, w: 1.6 });
       x.restore();
       const mk = eo3(pr(T, 42.4, 43.0)) * (1 - out);
       const my = V ? LA.y + LA.s / 2 + 90 : LA.y + LA.s / 2 + 56;
@@ -756,9 +760,9 @@
   }
 
   // ---- 7: hash chain (44 to 52) ----
-  const STEP = (k) => 44.5 + k * (3 / 7);
+  const STEP = (k) => Math.round((44.5 + k * (3 / 7)) * 8) / 8; // same grid as audio/sfx.py forward_steps()
   function nodePos(i) {
-    if (V) { const yy = 640 + i * 76; return [540, yy]; }
+    if (V) { const yy = 600 + i * 68; return [540, yy]; }
     return [180 + i * 104, 640];
   }
   function scene7() {
@@ -788,8 +792,11 @@
       else text(hx, px, py + 46, { size: 15, fam: MONO, col: lit ? P.mist : P.shade, a: ink * (lit ? 0.9 : 0.5), align: "center" });
     }
     const lab = eo3(pr(T, 44.3, 44.9)) * (1 - out);
-    if (V) { label("keccak256", 540 - 40, 640 + 38, { a: lab, col: P.moon, align: "right", size: 18 }); }
+    if (V) { label("keccak256", 540 - 40, 600 + 38, { a: lab, col: P.moon, align: "right", size: 18 }); }
     else { label("keccak256", 180 + 52, 640 - 30, { a: lab, col: P.moon, align: "center", size: 13 }); label("one step forward", 1740, 640 + 100, { a: lab, align: "right" }); }
+    const fk = eo3(pr(T, 45.0, 45.8)) * (1 - out);
+    text("h(n+1) = keccak256(h(n))", W / 2, V ? 1730 : 860, { size: V ? 26 : 24, fam: MONO, col: P.mist, a: fk * 0.75, align: "center" });
+    text("easy forward  ·  no way to compute backward", W / 2, V ? 1770 : 900, { size: V ? 20 : 16, fam: MONO, col: P.shade, a: fk * pr(T, 45.6, 46.3), align: "center" });
     // bead
     const bi = Math.floor(bead), bf = bead - bi; const [b1x, b1y] = nodePos(bi), [b2x, b2y] = nodePos(Math.min(15, bi + 1));
     const bx = lerp(b1x, b2x, bf), by = lerp(b1y, b2y, bf);
@@ -826,7 +833,9 @@
   }
 
   // ---- 8: safety exit (52 to 60) ----
-  const daysAt = (t) => (t < 55 ? 14 : 14 - Math.min(13, Math.floor(13 * ei2(pr(t, 55.0, 57.0)) + 1e-6)));
+  const CLOCK = (() => { const ts = []; let tt = 55.0, dt = 0.25; while (tt < 57.0 - 1e-9) { ts.push(Math.round(tt * 1e5) / 1e5); tt += dt; dt = Math.max(dt * 0.9, 0.055); } return ts; })(); // audio/sfx.py clock_times()
+  const daysAt = (t) => { if (t < 55) return 14; const n = CLOCK.filter((c) => t >= c - 1e-6).length; return Math.max(1, 14 - (n - 1)); };
+  const lastTick = (t) => { let l = 55; for (const c of CLOCK) if (t >= c) l = c; return l; };
   function scene8() {
     if (T < 52 || T > 60.3) return;
     const out = eiX(pr(T, 59.55, 60.1)); const [sx, sy] = shake(58.0, 26, 7);
@@ -857,20 +866,20 @@
     // big countdown
     const nk = eo4(pr(T, 54.7, 55.3)) * (1 - out);
     if (nk > 0) {
-      const tick = T >= 55 && T < 57.1 ? decay(T, 55 + 2 * Math.sqrt((14 - days) / 13), 12) : 0;
+      const tick = T >= 55 && T < 57.1 ? decay(T, lastTick(T), 12) : 0;
       const alarm = Math.max(decay(T, 57.5, 4), decay(T, 57.75, 4));
       const col = alarm > 0.25 || T > 58 ? (T > 58 ? P.shade : P.ember) : P.lamp;
       x.save(); x.translate(N.x, N.y); x.scale(1 + tick * 0.05, 1 + tick * 0.05);
       text(String(days).padStart(2, "0"), 0, 0, { size: V ? 220 : 180, fam: MONO, w: 500, col, a: nk, align: "center", base: "middle", tab: true });
       x.restore(); glow(col === P.ember ? "ember" : "lamp", N.x, N.y, 200, 0.2 * nk * (T > 58 ? 0.2 : 1));
-      label(days === 1 ? "day left" : "days left", N.x, N.y + (V ? 150 : 124), { a: nk, align: "center" });
+      label(days === 1 ? "day left" : "days left", N.x, N.y + (V ? 150 : 124), { a: nk * (1 - pr(T, 57.85, 58.0)), align: "center" });
     }
     // cancel stamp
     const sk = pr(T, 58.0 - 0.12, 58.0);
     if (T >= 57.88) {
       const k = T < 58 ? sk : 1; const sc = T < 58 ? lerp(2.6, 1, ei3(k)) : 1 + 0.06 * decay(T, 58.0, 9) * Math.cos((T - 58) * 40);
       x.save(); x.translate(N.x, N.y + (V ? 10 : 0)); x.rotate(-0.12); x.scale(sc, sc); x.globalAlpha = Math.min(1, k * 1.5) * (1 - out);
-      const sw = V ? 640 : 560, shh = V ? 170 : 150;
+      const sw = V ? 700 : 640, shh = V ? 180 : 160;
       rr(-sw / 2, -shh / 2, sw, shh, 18); x.fillStyle = "rgba(7,8,12,0.86)"; x.fill(); x.strokeStyle = P.moon; x.lineWidth = 4; x.stroke();
       rr(-sw / 2 + 10, -shh / 2 + 10, sw - 20, shh - 20, 12); x.lineWidth = 1; x.stroke();
       font(V ? 104 : 92, 420, "Fraunces", true); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = P.moon; x.fillText("Cancelled", 0, -4);
@@ -923,7 +932,7 @@
       const PB = V ? { x: 90, y: 640, w: 900, rh: 150 } : { x: 330, y: 360, w: 1260, rh: 86 };
       x.save(); x.translate(0, (1 - swap) * 80);
       x.save(); x.globalAlpha = pb; rr(PB.x, PB.y, PB.w, PB.rh * 5 + 130, 18); x.fillStyle = "rgba(15,17,24,0.94)"; x.fill(); x.strokeStyle = rgba(P.mist, 0.12); x.stroke(); x.restore();
-      label("Deployed contracts  ·  code hash vs published build", PB.x + 32, PB.y + 44, { a: pb, size: V ? 17 : 14 });
+      label(V ? "Deployed contracts" : "Deployed contracts  ·  code hash vs published build", PB.x + 32, PB.y + 44, { a: pb, size: V ? 17 : 14 });
       chip("28 of 28 match", PB.x + PB.w - 32, PB.y + 38, P.moon, pb, "right");
       ADDRS.forEach(([name, addr], i) => {
         const t0 = 63.3 + i * 0.22; const k = eo4(pr(T, t0, t0 + 0.5)) * pb; const py = PB.y + 100 + i * PB.rh;
@@ -974,16 +983,16 @@
   // background uniforms per time
   // =====================================================================
   function bgParams(t) {
-    const b = { fog: 0.55, strands: 0.0, lat: 0.0, veil: 0, cloth: 0, flash: 0, ca: 0, glitch: 0, fade: 1, tension: 0, bloom: 0.75, grain: 0.05, pulse: 0 };
+    const b = { fog: 0.55, strands: 0.0, lat: 0.0, veil: 0, cloth: 0, flash: 0, ca: 0, glitch: 0, fade: 1, tension: 0, bloom: 0.75, grain: 0.012, pulse: 0 };
     if (t < 6) { b.fog = 0.25 + 0.35 * pr(t, 0, 4); b.strands = 0.08 * pr(t, 2.0, 5.0); }
     else if (t < 14) { b.strands = 0.12; b.pulse = t >= 8 ? decay(t, 8 + Math.floor((t - 8) / 0.5) * 0.5, 7) * 0.5 : 0; }
     else if (t < 21.75) {
       const k = pr(t, 14, 21.75); b.strands = 0.12 + 0.15 * k; b.tension = 0.55 * k; b.fog = 0.55 + 0.3 * k;
       b.ca = 0.002 + 0.006 * k * k; let g = 0; for (const s of STABS) g = Math.max(g, decay(t, s, 9));
       b.glitch = g; b.ca += g * 0.02; b.flash = 0;
-    } else if (t < 24) { b.fog = t < 23 ? 0 : 0.35 * pr(t, 23, 24); b.grain = t < 22.0 ? 0 : 0.03; b.fade = t < 22.0 ? 0 : 1; b.strands = 0.0; b.bloom = 0.9; }
+    } else if (t < 24) { b.fog = t < 23 ? 0 : 0.35 * pr(t, 23, 24); b.grain = t < 22.0 ? 0 : 0.01; b.fade = t < 22.0 ? 0 : 1; b.strands = 0.0; b.bloom = 0.35; }
     else if (t < 34) {
-      b.flash = decay(t, 24.0, 5.5); b.strands = 0.15 + 0.85 * decay(t, 24.0, 1.4); b.fog = 0.6; b.bloom = 0.9 + 0.6 * decay(t, 24, 2);
+      b.flash = decay(t, 24.0, 6.5); b.strands = 0.15 + 0.85 * decay(t, 24.0, 1.4); b.fog = 0.6; b.bloom = 0.9 + 0.6 * decay(t, 24, 2);
       b.pulse = decay(t, 24 + Math.floor((t - 24) / 0.5) * 0.5, 8) * 0.6;
       b.veil = veilState(t); b.cloth = t >= 29.9 ? 1 : 0; b.lat = 0;
       b.fade = 1;
@@ -994,7 +1003,7 @@
       b.flash = Math.max(decay(t, 49.0, 9) * 0.25, decay(t, 58.0, 8) * 0.3, decay(t, 41.0, 9) * 0.12);
       if (t > 60) b.strands = 0.1 + 0.15 * pr(t, 63, 66);
     } else {
-      b.strands = 0.25 * (1 - pr(t, 70, 71.5)); b.lat = 0.55 * eo3(pr(t, 66, 68)); b.fog = 0.55;
+      b.strands = 0.25 * (1 - pr(t, 70, 71.5)); b.lat = 0.35 * eo3(pr(t, 66, 68)); b.fog = 0.55; b.bloom = 0.5;
       b.flash = decay(t, 66.0, 3) * 0.12; b.veil = veilState(t); b.cloth = t >= 70.3 ? 1 : 0;
       b.fade = 1 - eio3(pr(t, 71.0, 71.8));
     }
@@ -1052,21 +1061,24 @@ void main(){
   float folds=.5+.5*sin(p.x*5.5+p.y*1.5+fold*6.+t*.25);
   float edge=veil*1.35-.18+.07*sin(uv.y*7.+t*.8);
   float cover=smoothstep(edge,edge-.06,uv.x)*cloth;
-  vec3 cl=mix(cInk*1.3,cWeave*2.2,folds)+cMoon*pow(folds,10.)*.1;
-  vec2 g=p*32.*.9; vec2 fg=fract(g)-.5;
-  cl+=cWeave*1.2*smoothstep(.18,.05,min(abs(fg.x),abs(fg.y)))*.5;
+  float sh=pow(folds,1.6);
+  vec3 cl=mix(cInk*1.05,cWeave*2.6,sh)+cMoon*pow(folds,14.)*.16;
+  vec2 g=(p+vec2(fold*.05,0.))*vec2(64.,64.);
+  float wv=.5+.5*sin(g.x)*sin(g.y);
+  cl*=.92+.12*wv;
+  cl+=cMoon*.035*smoothstep(.97,1.,folds)*wv;
   col=mix(col,cl,cover);
  }
  }
  vec4 c=texture2D(tC,uv);
  if(ca>0.){vec2 dd=(uv-.5)*ca; vec4 cr=texture2D(tC,uv+dd); vec4 cb=texture2D(tC,uv-dd); c=vec4(cr.r,c.g,cb.b,max(c.a,max(cr.a,cb.a)));}
  col=col*(1.-c.a)+c.rgb;
- vec3 b=texture2D(tB,uv).rgb; col+=b*b*bloom*1.6+b*bloom*.25;
+ vec3 b=texture2D(tB,uv).rgb; col+=b*b*bloom*1.0+b*bloom*.2;
  col+=(cMoon*.9+vec3(.25))*flash;
  col=mix(col,col*vec3(1.1,.9,.92),tension*.5);
  float vg=smoothstep(1.35,.2,length(p*vec2(1.,mix(1.,.62,vert))));
  col*=.5+.5*vg;
- col+=(h(fc*.913+fract(t*7.13)*vec2(431.,177.))-.5)*grain;
+ col+=(h(floor(fc*.5)*1.913+fract(floor(t*10.)*.7131)*vec2(431.,177.))-.5)*grain;
  col*=fade;
  gl_FragColor=vec4(col,1.);
 }`;
@@ -1110,13 +1122,13 @@ void main(){
     for (const f of faces) { await f.load(); document.fonts.add(f); }
     await document.fonts.ready;
     logo = new Image(); logo.src = "../assets/qcloak-mark-transparent.png"; await logo.decode();
-    for (const k of ["moon", "ember", "lamp", "mist"]) sprite[k] = makeSprite(P[k]);
+    for (const k of ["moon", "ember", "lamp", "mist"]) sprite[k] = sprite[P[k]] = makeSprite(P[k]);
     initGL();
     return { W, H };
   };
 
   window.renderAt = function (t) {
-    T = t;
+    T = t; HL.length = 0;
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.globalAlpha = 1; x.filter = "none";
     x.textAlign = "left"; x.textBaseline = "alphabetic"; x.letterSpacing = "0px";
     const silent = t >= 21.75 && t < 22.95;
@@ -1136,5 +1148,5 @@ void main(){
     gl.finish();
     return true;
   };
-  window.FILM = { daysAt, counterAt, qStep };
+  window.FILM = { daysAt, counterAt, qStep, headlines: () => HL.slice() };
 })();

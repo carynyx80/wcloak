@@ -167,7 +167,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
-  const items: NavItem[] = [appNav[3], appNav[4], ...learnNav];
+  const items: NavItem[] = [...appNav.slice(mobileTabs.length), ...learnNav];
   return (
     <AnimatePresence>
       {open && (

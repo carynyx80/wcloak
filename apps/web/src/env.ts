@@ -38,6 +38,9 @@ const schema = z.object({
   NEXT_PUBLIC_API_URL: optionalUrl,
   NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: z.string().trim().optional().transform((v) => (v ? v : undefined)),
   NEXT_PUBLIC_TOKEN_ADDRESS: optionalAddress,
+  NEXT_PUBLIC_CREDITS_ADDRESS: optionalAddress,
+  NEXT_PUBLIC_TIPJAR_ADDRESS: optionalAddress,
+  NEXT_PUBLIC_TOKEN_TRADE_URL: optionalUrl,
 });
 
 // Literal property reads so Next.js can inline them into client bundles.
@@ -55,6 +58,9 @@ const raw = {
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID: process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID,
   NEXT_PUBLIC_TOKEN_ADDRESS: process.env.NEXT_PUBLIC_TOKEN_ADDRESS,
+  NEXT_PUBLIC_CREDITS_ADDRESS: process.env.NEXT_PUBLIC_CREDITS_ADDRESS,
+  NEXT_PUBLIC_TIPJAR_ADDRESS: process.env.NEXT_PUBLIC_TIPJAR_ADDRESS,
+  NEXT_PUBLIC_TOKEN_TRADE_URL: process.env.NEXT_PUBLIC_TOKEN_TRADE_URL,
 };
 
 const parsed = schema.safeParse(raw);

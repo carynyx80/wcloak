@@ -116,6 +116,35 @@ export const Icon = {
       <path d="M8 4H5a1.5 1.5 0 0 0-1.5 1.5v9.5A1.5 1.5 0 0 0 5 16.5h9.5A1.5 1.5 0 0 0 16 15v-3M11 3.5h5.5V9M16.5 3.5L9 11" />
     </svg>
   ),
+  alerts: (c?: string) => (
+    <svg viewBox="0 0 20 20" className={c} aria-hidden {...P}>
+      <path d="M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.5h-13z" />
+      <path d="M8.2 17a2 2 0 0 0 3.6 0" />
+    </svg>
+  ),
+  token: (c?: string) => (
+    <svg viewBox="0 0 20 20" className={c} aria-hidden {...P}>
+      <circle cx="10" cy="10" r="7.5" />
+      <circle cx="10" cy="10" r="4" />
+      <path d="M10 6v8" />
+    </svg>
+  ),
+  priority: (c?: string) => (
+    <svg viewBox="0 0 20 20" className={c} aria-hidden {...P}>
+      <path d="M4 15.5h12M6 11.5l4-4 4 4M6 7.5l4-4 4 4" />
+    </svg>
+  ),
+  watch: (c?: string) => (
+    <svg viewBox="0 0 20 20" className={c} aria-hidden {...P}>
+      <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z" />
+      <circle cx="10" cy="10" r="2.5" />
+    </svg>
+  ),
+  flame: (c?: string) => (
+    <svg viewBox="0 0 20 20" className={c} aria-hidden {...P}>
+      <path d="M10 17.5c-3 0-5-2-5-4.8 0-3.2 3-4.5 3.4-8.2 2.3 1.4 3.4 3.4 3.1 5.6.9-.5 1.5-1.4 1.7-2.4 1.4 1.3 2.8 3 2.8 5 0 2.8-2 4.8-6 4.8z" />
+    </svg>
+  ),
   key: (c?: string) => (
     <svg viewBox="0 0 20 20" className={c} aria-hidden {...P}>
       <circle cx="6.5" cy="13.5" r="3.5" />

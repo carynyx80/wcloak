@@ -9,6 +9,7 @@ import { activeChain, copy, explorerTx } from "@qcloak/config";
 import { cancelDigest, createSigner, deriveSeeds, IndexedDBLedger, rotateDigest, toBytes, toHex } from "@qcloak/wots";
 import { apiUrl } from "@/env";
 import { KeyMeter } from "@/components/KeyMeter";
+import { ExitAlertsCard, RelayPriorityPill } from "@/components/alerts/VaultBits";
 import { Button } from "@/components/ui/Button";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { Dialog } from "@/components/ui/Dialog";
@@ -341,6 +342,7 @@ export function ExitsTab() {
         )}
         {st.exitState === 0 && <p className="mt-4 text-sm text-shade">{E.none}</p>}
       </div>
+      <ExitAlertsCard account={account} />
     </div>
   );
 }
@@ -439,6 +441,7 @@ export function ExitAlarm() {
             </Button>
             <Button variant="ghost" disabled={busy || !signer || !apiUrl} onClick={() => void viaRelay()} title={apiUrl ? undefined : "Relay not configured for this deployment"}>
               {copy.vault.alarm.cancelRelay}
+              <RelayPriorityPill account={account} />
             </Button>
             <Button variant="ghost" disabled={busy || !signer} onClick={() => void viaCopy()}>
               {copy.vault.alarm.cancelCopy}

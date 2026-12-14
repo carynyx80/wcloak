@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { formatEther } from "viem";
 import { copy, explorerTx, isDeployed } from "@qcloak/config";
 import { apiUrl } from "@/env";
+import { WatcherLine } from "@/components/alerts/WatcherLine";
 import { Panel, Skeleton } from "@/components/ui/Field";
 import { cn } from "@/lib/cn";
 
@@ -17,6 +18,7 @@ type Status = {
   relay: { address: string; balanceWei: string; ok: boolean; lowFloat: boolean; stale: boolean } | null;
   lastEvents: { name: string; blockNumber: number; txHash: string; logIndex: number }[];
   time: string;
+  watcher?: { ok?: boolean; status?: string } | null;
 };
 
 function Tile({ label, children, tone }: { label: string; children: React.ReactNode; tone?: "ok" | "warn" | "bad" }) {
@@ -64,6 +66,7 @@ export function StatusApp() {
           {d ? d.relay ? <span className="tnum">{Number(formatEther(BigInt(d.relay.balanceWei))).toFixed(4)} ETH</span> : S.unknown : <Skeleton className="h-8 w-24" />}
         </Tile>
       </div>
+      <WatcherLine fromStatus={d ? (d.watcher ? d.watcher.ok === true || d.watcher.status === "ok" : null) : undefined} />
       <section className="card p-5 sm:p-7" aria-labelledby="rpc">
         <h2 id="rpc" className="text-2xl font-normal">
           {S.rpc}
