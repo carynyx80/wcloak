@@ -11,8 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
 WORKDIR /repo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/contracts/package.json packages/contracts/
-RUN pnpm install --frozen-lockfile --filter "@qcloak/contracts"
+COPY packages/wots/package.json packages/wots/
+RUN pnpm install --frozen-lockfile --filter "@qcloak/contracts" --filter "@qcloak/wots"
 COPY packages/contracts packages/contracts
+COPY packages/wots/src packages/wots/src
 COPY apps/deployer apps/deployer
 RUN mkdir -p deployments docs && cd packages/contracts && forge build --skip test
 CMD ["bash", "/repo/apps/deployer/deploy.sh"]
