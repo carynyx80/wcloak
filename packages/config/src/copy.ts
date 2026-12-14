@@ -514,7 +514,7 @@ export const copy = {
     who: "Who can change what",
     whoCols: ["Contract", "Who", "Can", "Cannot"],
     whoRows: [
-      ["Token", "Nobody", "Nothing", "Mint more, tax transfers, blacklist, pause"],
+      ["Token", "Pons factory", "Only what its published source allows. Read it on Blockscout", "Qcloak holds no role in the token contract"],
       ["Credits", "Owner", "Set the price of each service; hand over ownership in two steps", "Take spent tokens (they are burned in the same call), refund, withdraw, touch the vault"],
       ["Tip jar", "Keeper", "Trigger one bounded buyback per interval; hand the keeper role to a new address", "Send ETH anywhere but the fixed swap, change the pool, touch the vault"],
       ["Vault", "Nobody", "Nothing token related", "Read the token, charge a fee, or move your balance"],
@@ -545,7 +545,7 @@ export const copy = {
       openToken: `Open ${brand.ticker} on Pons`,
     },
     cta: "Set up alerts",
-    note: "Fixed supply, no mint authority, no transfer tax, no blacklist. Nothing here is a promise about its price.",
+    note: "The token is created by Pons, not by Qcloak. Read its contract on Blockscout before you rely on anything about it. Nothing here is a promise about its price.",
     supply: "Total supply",
     burned: "Burned",
     address: "Address",
