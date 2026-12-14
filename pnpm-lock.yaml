@@ -109,12 +109,6 @@ importers:
 
   apps/relay:
     dependencies:
-      '@fastify/cors':
-        specifier: ^10.0.0
-        version: 10.1.0
-      '@fastify/rate-limit':
-        specifier: ^10.2.0
-        version: 10.3.0
       '@qcloak/abi':
         specifier: workspace:*
         version: link:../../packages/abi
@@ -124,9 +118,6 @@ importers:
       drizzle-orm:
         specifier: ^0.38.0
         version: 0.38.4(@electric-sql/pglite@0.6.3)(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
-      fastify:
-        specifier: ^5.2.0
-        version: 5.12.9
       postgres:
         specifier: ^3.4.0
         version: 3.4.11
@@ -244,7 +235,17 @@ importers:
         specifier: ^3.0.0
         version: 3.2.7(@types/debug@4.1.13)(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
 
-  packages/contracts: {}
+  packages/contracts:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      viem:
+        specifier: ^2.58.13
+        version: 2.58.13(bufferutil@4.2.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@4.6.7)
 
   packages/db:
     dependencies:

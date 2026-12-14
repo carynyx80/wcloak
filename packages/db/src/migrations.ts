@@ -109,6 +109,7 @@ export const MIGRATIONS: { version: number; name: string; statements: string[] }
         last_error text,
         next_attempt_at timestamptz NOT NULL DEFAULT now(),
         sent_at timestamptz,
+        last_broadcast_at timestamptz,
         created_at timestamptz NOT NULL DEFAULT now(),
         updated_at timestamptz NOT NULL DEFAULT now()
       )`,

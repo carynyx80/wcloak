@@ -202,10 +202,11 @@ contract VaultHandler is CommonBase, StdCheats, StdUtils {
         calls["ok:cancel"]++;
     }
 
-    function executeExit(uint256 actorSeed) external {
+    function executeExit(uint256 actorSeed, bool jumpToUnlock) external {
         calls["executeExit"]++;
         address a = _actor(actorSeed);
-        (, uint64 nonce,,) = vault.pendingExit(a);
+        (, uint64 nonce, uint64 unlockAt,) = vault.pendingExit(a);
+        if (jumpToUnlock && unlockAt > block.timestamp) vm.warp(unlockAt);
         vm.prank(a);
         try vault.executeExit() {
             if (ghostExecuted[a][nonce]) ++ghostDoublePay;
@@ -269,7 +270,7 @@ contract Forcer {
     }
 }
 
-contract VaultInvariantTest is Fixtures {
+abstract contract VaultInvariantBase is Fixtures {
     QcloakVault internal vault;
     MockERC20 internal token;
     VaultHandler internal handler;
@@ -287,7 +288,7 @@ contract VaultInvariantTest is Fixtures {
     }
 
     /// I1: a (root, leaf) is consumed at most once.
-    function invariant_I1_LeafConsumedAtMostOnce() public view {
+    function _checkI1_LeafConsumedAtMostOnce() internal view {
         assertEq(handler.ghostDoubleConsume(), 0);
         assertEq(handler.ghostReuseAccepted(), 0);
         for (uint256 i = 0; i < handler.allRootsLength(); ++i) {
@@ -297,7 +298,7 @@ contract VaultInvariantTest is Fixtures {
     }
 
     /// I2: for every token, sum of balances == totalHeld <= actual holdings.
-    function invariant_I2_Solvency() public view {
+    function _checkI2_Solvency() internal view {
         address[2] memory toks = [address(0), address(token)];
         for (uint256 t = 0; t < 2; ++t) {
             uint256 sum;
@@ -311,12 +312,12 @@ contract VaultInvariantTest is Fixtures {
     }
 
     /// I3: no owner call sequence lowers any balance.
-    function invariant_I3_OwnerCannotLowerBalances() public view {
+    function _checkI3_OwnerCannotLowerBalances() internal view {
         assertEq(handler.ghostOwnerLoweredBalance(), 0);
     }
 
     /// I4: a closed account never regains a root.
-    function invariant_I4_ClosedHasNoRoot() public view {
+    function _checkI4_ClosedHasNoRoot() internal view {
         for (uint256 i = 0; i < handler.N_ACTORS(); ++i) {
             address a = handler.actors(i);
             if (vault.closed(a)) {
@@ -328,7 +329,7 @@ contract VaultInvariantTest is Fixtures {
     }
 
     /// I5: a root has at most one rootOwner, ever.
-    function invariant_I5_SingleRootOwner() public view {
+    function _checkI5_SingleRootOwner() internal view {
         assertEq(handler.ghostOwnerChanged(), 0);
         for (uint256 i = 0; i < handler.allRootsLength(); ++i) {
             bytes32 r = handler.allRoots(i);
@@ -339,12 +340,12 @@ contract VaultInvariantTest is Fixtures {
     }
 
     /// I6: an executed exit nonce never pays twice.
-    function invariant_I6_ExitPaysOnce() public view {
+    function _checkI6_ExitPaysOnce() internal view {
         assertEq(handler.ghostDoublePay(), 0);
     }
 
     /// Token set bookkeeping stays consistent with balances.
-    function invariant_TokenSetConsistent() public view {
+    function _checkTokenSetConsistent() internal view {
         for (uint256 i = 0; i < handler.N_ACTORS(); ++i) {
             address a = handler.actors(i);
             address[] memory list = vault.tokensOf(a);
@@ -352,10 +353,40 @@ contract VaultInvariantTest is Fixtures {
             for (uint256 j = 0; j < list.length; ++j) {
                 assertGt(vault.balanceOf(a, list[j]), 0);
             }
-            uint256 nonZero = (vault.balanceOf(a, address(0)) > 0 ? 1 : 0)
-                + (vault.balanceOf(a, address(token)) > 0 ? 1 : 0);
+            uint256 nonZero =
+                (vault.balanceOf(a, address(0)) > 0 ? 1 : 0) + (vault.balanceOf(a, address(token)) > 0 ? 1 : 0);
             assertEq(list.length, nonZero);
         }
+    }
+}
+
+contract VaultInvariantTest is VaultInvariantBase {
+    function invariant_I1_LeafConsumedAtMostOnce() public view {
+        _checkI1_LeafConsumedAtMostOnce();
+    }
+
+    function invariant_I2_Solvency() public view {
+        _checkI2_Solvency();
+    }
+
+    function invariant_I3_OwnerCannotLowerBalances() public view {
+        _checkI3_OwnerCannotLowerBalances();
+    }
+
+    function invariant_I4_ClosedHasNoRoot() public view {
+        _checkI4_ClosedHasNoRoot();
+    }
+
+    function invariant_I5_SingleRootOwner() public view {
+        _checkI5_SingleRootOwner();
+    }
+
+    function invariant_I6_ExitPaysOnce() public view {
+        _checkI6_ExitPaysOnce();
+    }
+
+    function invariant_TokenSetConsistent() public view {
+        _checkTokenSetConsistent();
     }
 
     /// Run summary (visible with -vv): successful state-changing actions in the last run.
@@ -365,5 +396,36 @@ contract VaultInvariantTest is Fixtures {
         emit log_named_uint("ok rotate", handler.calls("ok:rotate"));
         emit log_named_uint("ok cancel", handler.calls("ok:cancel"));
         emit log_named_uint("ok executeExit", handler.calls("ok:executeExit"));
+    }
+}
+
+/// @notice Deterministic smoke test of the handler itself: every action path is reachable.
+contract VaultHandlerSmokeTest is VaultInvariantBase {
+    function test_HandlerPathsReachable() public {
+        handler.setRoot(0, 0);
+        handler.depositNative(0, 5 ether);
+        handler.depositToken(0, 1000);
+        handler.withdraw(0, 1 ether, true, 0x1234);
+        handler.rotate(0, 3);
+        handler.requestExit(0, 0x2222);
+        handler.cancelExit(0, true, address(this));
+        handler.replayLeaf(0, 0);
+        handler.donate(1 ether, true);
+        handler.ownerActs(0, true);
+        handler.executeExit(0, true);
+        handler.claimClosed(0, true);
+        assertEq(handler.calls("ok:setRoot"), 1);
+        assertEq(handler.calls("ok:withdraw"), 1);
+        assertEq(handler.calls("ok:rotate"), 1);
+        assertEq(handler.calls("ok:cancel"), 1);
+        assertEq(handler.calls("ok:executeExit"), 1);
+        assertTrue(vault.closed(handler.actors(0)));
+        _checkI1_LeafConsumedAtMostOnce();
+        _checkI2_Solvency();
+        _checkI3_OwnerCannotLowerBalances();
+        _checkI4_ClosedHasNoRoot();
+        _checkI5_SingleRootOwner();
+        _checkI6_ExitPaysOnce();
+        _checkTokenSetConsistent();
     }
 }

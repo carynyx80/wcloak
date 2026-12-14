@@ -79,7 +79,7 @@ function LockRow({ title, note, tone, delay }: { title: string; note: string; to
           transition={{ delay: delay + 0.9, type: "spring", stiffness: 300, damping: 18 }}
           className={tone === "moon" ? "font-mono text-xs text-moon" : "font-mono text-xs text-ember"}
         >
-          {tone === "moon" ? "✓ required" : "✓ required"}
+          required
         </motion.span>
       </div>
       <div className="mt-2 text-sm text-shade">{note}</div>
@@ -118,8 +118,9 @@ function CloakMeter() {
             stroke="currentColor"
             strokeWidth="3"
             strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
+            strokeDasharray="107"
+            initial={{ strokeDashoffset: 107 }}
+            animate={{ strokeDashoffset: 0 }}
             transition={{ delay: 0.6, duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
             transform="rotate(-90 20 20)"
           />
@@ -134,7 +135,7 @@ function CloakMeter() {
       </div>
       <div className="mt-6 flex items-center justify-between rounded-2xl border border-moon/30 bg-moon/[0.06] px-4 py-3">
         <span className="text-sm font-semibold text-moon">{H.meterBoth}</span>
-        <span className="font-mono text-xs text-mist/70">withdraw(token, to, amount, leaf, sig)</span>
+        <span className="hidden truncate font-mono text-xs text-mist/70 sm:inline">withdraw(…, leaf, sig)</span>
       </div>
     </motion.div>
   );

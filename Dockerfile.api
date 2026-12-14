@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+# Monorepo build for the "api" service. Build context = repository root.
+#   docker build -f Dockerfile.api -t qcloak-api .
+# Railway: apps/api/railway.json points here (builder DOCKERFILE).
+
+FROM node:22-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
+RUN corepack enable
+WORKDIR /repo
+
+# ---- build: all deps (incl. esbuild), bundle src -> apps/api/dist ----
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/abi/package.json packages/abi/
+COPY packages/db/package.json packages/db/
+COPY apps/api/package.json apps/api/
+RUN pnpm install --frozen-lockfile --filter "api..."
+COPY packages/abi packages/abi
+COPY packages/db packages/db
+COPY apps/api apps/api
+RUN pnpm --filter api build
+
+# ---- runtime: production deps only + the bundle ----
+FROM base AS runtime
+ENV NODE_ENV=production
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/abi/package.json packages/abi/
+COPY packages/db/package.json packages/db/
+COPY apps/api/package.json apps/api/
+RUN pnpm install --frozen-lockfile --prod --filter "api..." && rm -rf /pnpm/store
+COPY --from=build /repo/apps/api/dist apps/api/dist
+WORKDIR /repo/apps/api
+USER node
+EXPOSE 8080
+CMD ["node", "--enable-source-maps", "dist/index.js"]

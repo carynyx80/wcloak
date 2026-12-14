@@ -12,5 +12,10 @@
     "coverage": "forge coverage --no-match-coverage '(test|script|lib)/'",
     "check-opcodes": "node script/check-opcodes.mjs",
     "build-hashes": "node --experimental-strip-types script/BuildHashes.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "viem": "^2.58.13"
   }
 }

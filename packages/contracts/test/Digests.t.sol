@@ -44,7 +44,8 @@ contract DigestsKatTest is Test {
         for (uint256 i = 0; i < n; ++i) {
             string memory k = string.concat(".withdraw[", vm.toString(i), "]");
             QcloakVault v = _vaultAt(
-                vm.parseJsonAddress(json, string.concat(k, ".vault")), vm.parseJsonUint(json, string.concat(k, ".chainId"))
+                vm.parseJsonAddress(json, string.concat(k, ".vault")),
+                vm.parseJsonUint(json, string.concat(k, ".chainId"))
             );
             address account = vm.parseJsonAddress(json, string.concat(k, ".account"));
             _setRootOf(v, account, vm.parseJsonBytes32(json, string.concat(k, ".root")));
@@ -65,7 +66,8 @@ contract DigestsKatTest is Test {
         for (uint256 i = 0; i < n; ++i) {
             string memory k = string.concat(".rotate[", vm.toString(i), "]");
             QcloakVault v = _vaultAt(
-                vm.parseJsonAddress(json, string.concat(k, ".vault")), vm.parseJsonUint(json, string.concat(k, ".chainId"))
+                vm.parseJsonAddress(json, string.concat(k, ".vault")),
+                vm.parseJsonUint(json, string.concat(k, ".chainId"))
             );
             bytes32 got = v.rotateDigest(
                 vm.parseJsonAddress(json, string.concat(k, ".account")),
@@ -82,7 +84,8 @@ contract DigestsKatTest is Test {
         for (uint256 i = 0; i < n; ++i) {
             string memory k = string.concat(".cancel[", vm.toString(i), "]");
             QcloakVault v = _vaultAt(
-                vm.parseJsonAddress(json, string.concat(k, ".vault")), vm.parseJsonUint(json, string.concat(k, ".chainId"))
+                vm.parseJsonAddress(json, string.concat(k, ".vault")),
+                vm.parseJsonUint(json, string.concat(k, ".chainId"))
             );
             address account = vm.parseJsonAddress(json, string.concat(k, ".account"));
             _setRootOf(v, account, vm.parseJsonBytes32(json, string.concat(k, ".root")));

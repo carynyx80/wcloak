@@ -151,7 +151,10 @@ export const relayJobs = pgTable(
     attempts: integer("attempts").notNull().default(0),
     lastError: text("last_error"),
     nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+    /** First broadcast (rate limits count this). */
     sentAt: timestamp("sent_at", { withTimezone: true }),
+    /** Latest broadcast, including fee bumps (stuck detection uses this). */
+    lastBroadcastAt: timestamp("last_broadcast_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

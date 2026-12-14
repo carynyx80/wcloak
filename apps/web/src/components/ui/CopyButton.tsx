@@ -40,7 +40,7 @@ export function CopyButton({ value, label, className }: { value: string; label?:
             stroke="currentColor"
             strokeWidth="1.8"
           >
-            <motion.path d="M3 8.5l3 3 7-7" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.25 }} />
+            <path d="M3 8.5l3 3 7-7" />
           </motion.svg>
         ) : (
           <motion.svg

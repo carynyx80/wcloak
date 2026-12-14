@@ -120,7 +120,7 @@ abstract contract VaultBase is Fixtures {
     function _requestExit(address account, address to) internal returns (uint64 unlockAt, uint64 expiresAt) {
         vm.prank(account);
         vault.requestExit(to);
-        (, , unlockAt, expiresAt) = vault.pendingExit(account);
+        (,, unlockAt, expiresAt) = vault.pendingExit(account);
     }
 
     function _state(address account) internal view returns (uint8 s) {

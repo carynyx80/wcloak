@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+# Monorepo build for the "indexer" service. Build context = repository root.
+#   docker build -f Dockerfile.indexer -t qcloak-indexer .
+# Railway: apps/indexer/railway.json points here (builder DOCKERFILE).
+
+FROM node:22-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
+RUN corepack enable
+WORKDIR /repo
+
+# ---- build: all deps (incl. esbuild), bundle src -> apps/indexer/dist ----
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/abi/package.json packages/abi/
+COPY packages/db/package.json packages/db/
+COPY apps/indexer/package.json apps/indexer/
+RUN pnpm install --frozen-lockfile --filter "indexer..."
+COPY packages/abi packages/abi
+COPY packages/db packages/db
+COPY apps/indexer apps/indexer
+RUN pnpm --filter indexer build
+
+# ---- runtime: production deps only + the bundle ----
+FROM base AS runtime
+ENV NODE_ENV=production
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/abi/package.json packages/abi/
+COPY packages/db/package.json packages/db/
+COPY apps/indexer/package.json apps/indexer/
+RUN pnpm install --frozen-lockfile --prod --filter "indexer..." && rm -rf /pnpm/store
+COPY --from=build /repo/apps/indexer/dist apps/indexer/dist
+WORKDIR /repo/apps/indexer
+USER node
+EXPOSE 8080
+CMD ["node", "--enable-source-maps", "dist/index.js"]

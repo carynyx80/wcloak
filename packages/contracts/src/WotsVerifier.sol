@@ -60,73 +60,57 @@ contract WotsVerifier is IWotsVerifier, IKeyedVerifier {
             // p: 128-byte scratch [pubSeed | ADRS | a | b], reused for every chain step and tree node.
             // q: 2,208-byte leaf compression buffer [pubSeed | ADRS(1, leaf) | e_0 .. e_66].
             // Both live past the free memory pointer and are never allocated.
+            // Chain step ADRS(type 0, leaf, chain c, step s): the step field is bits 128..159, so step + 1 = +2^128.
             let p := mload(0x40)
-            let q := add(p, 0x80)
-            let pubSeed := calldataload(add(off, 4))
-            mstore(p, pubSeed)
-            mstore(q, pubSeed)
-            let leafBase := shl(192, leaf)
-            mstore(add(q, 0x20), or(shl(224, 1), leafBase))
-
             let adrsPtr := add(p, 0x20)
             let xPtr := add(p, 0x40)
-            let sigmaPtr := add(off, 36)
-            let outPtr := add(q, 0x40)
+            mstore(p, calldataload(add(off, 4)))
+            mstore(add(p, 0x80), mload(p))
+            mstore(add(p, 0xa0), or(shl(224, 1), shl(192, leaf)))
 
-            // Message chains 0..63: digit = nibble c of the digest (high nibble first).
+            // Chains 0..66. Message digit c < 64 = nibble c of the digest (high nibble first); checksum
+            // C = 960 - sum(d) gives digits (C>>8)&15, (C>>4)&15, C&15 for chains 64, 65, 66.
             let sum := 0
-            for { let c := 0 } lt(c, 64) { c := add(c, 1) } {
-                let d := and(shr(sub(4, shl(2, and(c, 1))), byte(shr(1, c), digest)), 0xf)
-                sum := add(sum, d)
-                let base := or(leafBase, shl(160, c))
-                mstore(xPtr, calldataload(add(sigmaPtr, shl(5, c))))
-                for { let s := d } lt(s, 15) { s := add(s, 1) } {
-                    mstore(adrsPtr, or(base, shl(128, s)))
+            for { let c := 0 } lt(c, 67) { c := add(c, 1) } {
+                let adrs := or(shl(192, leaf), shl(160, c))
+                let end := or(adrs, shl(128, 15))
+                switch lt(c, 64)
+                case 1 {
+                    let d := and(shr(sub(4, shl(2, and(c, 1))), byte(shr(1, c), digest)), 0xf)
+                    sum := add(sum, d)
+                    adrs := or(adrs, shl(128, d))
+                }
+                default { adrs := or(adrs, shl(128, and(shr(shl(2, sub(66, c)), sub(960, sum)), 0xf))) }
+                mstore(xPtr, calldataload(add(add(off, 36), shl(5, c))))
+                for {} lt(adrs, end) { adrs := add(adrs, 0x100000000000000000000000000000000) } {
+                    mstore(adrsPtr, adrs)
                     mstore(xPtr, keccak256(p, 0x60))
                 }
-                mstore(add(outPtr, shl(5, c)), mload(xPtr))
+                // e_c -> q[64 + 32c], q = p + 128
+                mstore(add(add(p, 0xc0), shl(5, c)), mload(xPtr))
             }
 
-            // Checksum chains 64..66: C = 960 - sum(d), digits (C>>8)&15, (C>>4)&15, C&15.
-            let csum := sub(960, sum)
-            for { let c := 64 } lt(c, 67) { c := add(c, 1) } {
-                let d := and(shr(shl(2, sub(66, c)), csum), 0xf)
-                let base := or(leafBase, shl(160, c))
-                mstore(xPtr, calldataload(add(sigmaPtr, shl(5, c))))
-                for { let s := d } lt(s, 15) { s := add(s, 1) } {
-                    mstore(adrsPtr, or(base, shl(128, s)))
-                    mstore(xPtr, keccak256(p, 0x60))
-                }
-                mstore(add(outPtr, shl(5, c)), mload(xPtr))
-            }
-
-            // Leaf public key.
-            let x := keccak256(q, 2208)
-
-            // Merkle path, heights 1..10.
-            let authPtr := add(off, 2180)
+            // Leaf public key over q = p + 128, then the Merkle path over heights 1..10 (auth_h at off + 2180 + 32h).
+            r := keccak256(add(p, 0x80), 2208)
             let idx := leaf
-            let yPtr := add(p, 0x60)
             for { let h := 0 } lt(h, 10) { h := add(h, 1) } {
-                let parent := shr(1, idx)
-                mstore(adrsPtr, or(shl(224, 2), or(shl(96, add(h, 1)), shl(64, parent))))
-                let a := calldataload(add(authPtr, shl(5, h)))
+                mstore(adrsPtr, or(shl(224, 2), or(shl(96, add(h, 1)), shl(64, shr(1, idx)))))
                 switch and(idx, 1)
                 case 0 {
-                    mstore(xPtr, x)
-                    mstore(yPtr, a)
+                    mstore(xPtr, r)
+                    mstore(add(p, 0x60), calldataload(add(add(off, 2180), shl(5, h))))
                 }
                 default {
-                    mstore(xPtr, a)
-                    mstore(yPtr, x)
+                    mstore(xPtr, calldataload(add(add(off, 2180), shl(5, h))))
+                    mstore(add(p, 0x60), r)
                 }
-                x := keccak256(p, 0x80)
-                idx := parent
+                r := keccak256(p, 0x80)
+                idx := shr(1, idx)
             }
 
             // Account root = H(pubSeed | ADRS(3) | merkleRoot).
             mstore(adrsPtr, shl(224, 3))
-            mstore(xPtr, x)
+            mstore(xPtr, r)
             r := keccak256(p, 0x60)
         }
     }

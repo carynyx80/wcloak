@@ -91,11 +91,14 @@ contract AdversarialTest is VaultBase {
         // the receiver will try to withdraw again with a second, valid signature while receiving
         bytes32 d2 = vault.withdrawDigest(address(acct), address(0), address(acct), 1 ether, 1);
         acct.arm(
-            address(vault), abi.encodeCall(QcloakVault.withdraw, (address(0), address(acct), 1 ether, 1, tB.sign(1, d2)))
+            address(vault),
+            abi.encodeCall(QcloakVault.withdraw, (address(0), address(acct), 1 ether, 1, tB.sign(1, d2)))
         );
         bytes32 d1 = vault.withdrawDigest(address(acct), address(0), address(acct), 1 ether, 0);
         acct.exec(
-            address(vault), 0, abi.encodeCall(QcloakVault.withdraw, (address(0), address(acct), 1 ether, 0, tB.sign(0, d1)))
+            address(vault),
+            0,
+            abi.encodeCall(QcloakVault.withdraw, (address(0), address(acct), 1 ether, 0, tB.sign(0, d1)))
         );
         assertFalse(acct.lastOk());
         assertEq(bytes4(acct.lastRet()), REENTRANT);

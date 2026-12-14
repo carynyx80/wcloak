@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+# Monorepo build for the "relay" service. Build context = repository root.
+#   docker build -f Dockerfile.relay -t qcloak-relay .
+# Railway: apps/relay/railway.json points here (builder DOCKERFILE).
+
+FROM node:22-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
+RUN corepack enable
+WORKDIR /repo
+
+# ---- build: all deps (incl. esbuild), bundle src -> apps/relay/dist ----
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/abi/package.json packages/abi/
+COPY packages/db/package.json packages/db/
+COPY apps/relay/package.json apps/relay/
+RUN pnpm install --frozen-lockfile --filter "relay..."
+COPY packages/abi packages/abi
+COPY packages/db packages/db
+COPY apps/relay apps/relay
+RUN pnpm --filter relay build
+
+# ---- runtime: production deps only + the bundle ----
+FROM base AS runtime
+ENV NODE_ENV=production
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/abi/package.json packages/abi/
+COPY packages/db/package.json packages/db/
+COPY apps/relay/package.json apps/relay/
+RUN pnpm install --frozen-lockfile --prod --filter "relay..." && rm -rf /pnpm/store
+COPY --from=build /repo/apps/relay/dist apps/relay/dist
+WORKDIR /repo/apps/relay
+USER node
+EXPOSE 8080
+CMD ["node", "--enable-source-maps", "dist/index.js"]

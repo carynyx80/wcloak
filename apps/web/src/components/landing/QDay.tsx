@@ -19,7 +19,7 @@ export function QDayMeter() {
   ];
   return (
     <div className="card grain overflow-hidden p-5 sm:p-8">
-      <div className="relative pb-24 pt-20 sm:pb-20">
+      <div className="relative pb-12 pt-20">
         {/* axis */}
         <div className="relative h-3 rounded-full bg-weave-2">
           <motion.div
@@ -38,7 +38,7 @@ export function QDayMeter() {
           </div>
         ))}
         {/* machine marker (below) */}
-        <Marker v={machine.value} side="below" tone="moon" title={copy.qday.machine} value={machine.value} />
+        <Marker v={machine.value} side="above" tone="moon" title={copy.qday.machine} value={machine.value} />
         {rows.map((r, i) => (
           <Marker key={r.s.id} v={r.s.value} side="above" tone={i === 0 ? "lamp" : "ember"} title={r.label} value={r.s.value} alignRight={i === 1} />
         ))}
