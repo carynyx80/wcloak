@@ -5,6 +5,10 @@
 #   GIT_COMMIT (Railway sets RAILWAY_GIT_COMMIT_SHA), VERIFIER_URL (Blockscout API, e.g. https://robinhoodchain.blockscout.com/api/).
 set -uo pipefail
 cd /repo/packages/contracts
+if [ "${JOB:-deploy}" = verify ]; then
+  bash /repo/apps/deployer/verify.sh 2>&1 | grep -vi "private"
+  echo "[deployer] verify finished; idling so logs stay readable"; exec sleep infinity
+fi
 if [ "${JOB:-deploy}" = smoke ]; then
   echo "[deployer] JOB=smoke"
   pnpm exec tsx /repo/apps/deployer/smoke.ts 2>&1 | grep -vi "private"
