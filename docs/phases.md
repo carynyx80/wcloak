@@ -46,3 +46,30 @@
 - `script/BuildHashes.ts` (viem): `eth_getCode` at a block → keccak256 raw + with immutables masked → compares with the forge artifact; run against the local deploy: 5/5 MATCH (output kept in git-ignored `deployments/local/`; `docs/build-hashes.json` is left for the real testnet/mainnet deployment).
 - `script/measure-gas.ts` → `docs/measurements.json` (local anvil, Shanghai rules, excludes Arbitrum L1 data component): tx gasUsed setRoot 72,475 · depositNative 121,801 · withdraw (native) 224,399 · requestExit 95,648 · cancelExit (relayer) 163,917 · rotateRoot 366,663 · verify as a tx: all-0 204,597, all-f 91,507, pattern 147,331, keccak digest 154,517.
 - Deferred: testnet deploy + Blockscout verification (V3, V4), fork tests and L1-data gas (V7, V12) — Robinhood Chain RPC not reachable from the build container. `test/fork/RobinhoodFork.t.sol` is ready (`RH_RPC_MAINNET`, `RH_STOCK_TOKENS`).
+
+## web
+
+### Phase 8 — Config, shell, identity (2026-12-14)
+- `packages/config`: brand (§16, `logo.mark` = transparent PNG), copy, chains (4663/46630 via `defineChain`), tokens (ETH/WETH/USDG; Stock Tokens "coming soon"), sources (Q-Day meter, each entry has `sourceUrl` + `asOf`, vitest-enforced), deployments (`isDeployed` = vault && WOTS verifier; reads `NEXT_PUBLIC_*`).
+- Next 15 app: security headers (CSP without `unsafe-eval`, HSTS, frame-ancestors none), next/font Fraunces/Manrope/IBM Plex Mono, Tailwind v4 tokens, cloak + linen themes, route groups `(site)` and `(app)`; sidebar 264↔72 with `[` shortcut and persistence, tablet overlay, mobile tab bar + More sheet; RainbowKit (WalletConnect only when a project id is set).
+- Logo: the user-supplied mark, background removed to `public/brand/qcloak-mark-transparent.png` (interior keyhole/hood kept as solid ink so it reads on linen); `app/icon.png` 512, `apple-icon.png` 180, `favicon.ico` 16/32/48. OG images per route via next/og with the mark embedded.
+
+### Phase 9 — Intro, audio, landing
+- WebGL weave intro with Canvas2D fallback, Enter/skip/replay, sessionStorage, reduced motion, paused when hidden. Web Audio engine (bed, draw, burn, tick, verified, alarm; muted toggle persisted).
+- Landing: hero + cloak meter, burn toy (real WOTS tree in a worker, ledger refusal on re-sign), statevector/Shor sims, hash chain, Q-Day distance meter (`#when`), screens, CTA.
+
+### Phase 10 — Vault app
+- Honest not-deployed state (no vault address at launch). All flows wired against `@qcloak/wots` + `@qcloak/abi`: create/restore key (IndexedDB, sealed), set root, deposit (exact approve), withdraw with on-chain digest cross-check + stepper, signed-not-confirmed tray, rotate, exits with countdown/alarm and cancel via wallet / relay / raw calldata, activity via `getLogs` (last 200k blocks). Two-RPC security reads with agreement check.
+
+### Phase 11 — /proof, /contracts, /offline, /status, /scan
+- /proof: 28 vectors locally always (28/28 in browser), live `eth_call` + gas (`#gas`) + code hashes once deployed; `docs/build-hashes.json` (BuildHashes.ts format) is normalised by `scripts/gen-data.mjs` and only compared when its chainId is the active chain.
+- `packages/offline`: Vite + vite-plugin-singlefile, own BigInt keccak (KATs incl. multi-block, calldata byte-equal to viem), meta CSP (no requests except the typed RPC). Built file committed at `apps/web/public/offline/qcloak-verify.html`; build is deterministic. Verified 28/28 against a WotsVerifier deployed on a local anvil with all other network blocked; its WotsVerifier code hash equals the contracts agent's local build hash.
+- /scan classifier (EVM + Bitcoin address types, pure TS, 11 tests); /status from `/v1/status`.
+
+### Phase 12 — Content, SEO, 404
+- docs/guides/answers/legal rendered from `src/content` with `generateStaticParams`, TOC and "What this does not protect against"; 22 source citations resolved to `packages/contracts/src/File.sol:LINE` by `scripts/gen-citations.mjs`. Canonical URLs + per-page OG. 404 "A cloak with nothing under it". `/token` 404s unless `NEXT_PUBLIC_TOKEN_ADDRESS`.
+- `scripts/check-source.mjs` in prebuild: no TODO/FIXME/mock/dummy/lorem, no brand literal outside config/content, no banned claims.
+
+### Phase 13 — Verification
+- Clean `pnpm --filter web build` (52 static pages) and `next start`. Playwright: 24 routes × 320px and 1440px — no horizontal scroll, no console errors (only the expected 404 status on /token and the 404 page). Screenshots at 1440×900 and 390×844 incl. linen theme, collapsed sidebar, More sheet, intro.
+- Not done: Lighthouse/axe runs, the Playwright e2e suite against an anvil fork (§ testing), live testnet checks (Robinhood Chain RPC unreachable from the build container).

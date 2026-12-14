@@ -531,7 +531,7 @@ export const brand = {
   tagline: "Pull a cloak over your keys.",
   domain: process.env.NEXT_PUBLIC_SITE_URL ?? "",
   links: { x: "", github: "", docs: "/docs" },
-  logo: { mark: "/brand/qcloak-mark.svg", og: "/brand/og.png" },
+  logo: { mark: "/brand/qcloak-mark-transparent.png", og: "/brand/og.png" },
   theme: {
     ink: "#07080c", weave: "#0f1118", mist: "#ece9f3", shade: "#8e8a9f",
     moon: "#6ff0d2", ember: "#ff5a6e", lamp: "#f3c56b",

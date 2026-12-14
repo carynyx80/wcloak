@@ -6,6 +6,7 @@ import { brand, copy } from "@qcloak/config";
 import { startAudio } from "@/lib/useSound";
 import { getEngine } from "@/lib/audio";
 import { createFabric, type FabricRenderer } from "./fabric";
+import { Mark } from "@/components/Logo";
 
 /** secp256k1 generator point G, compressed: the public key of private key 1. A fine example of "exposed". */
 const EXAMPLE_PUBKEY = "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798";
@@ -231,6 +232,14 @@ export function Intro() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.6 }}
               >
+                <motion.div
+                  initial={{ opacity: 0, y: -14, scale: 0.9, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                  transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                  className="mb-5 drop-shadow-[0_0_40px_rgba(111,240,210,0.25)]"
+                >
+                  <Mark className="size-[clamp(4.5rem,14vw,7rem)]" priority />
+                </motion.div>
                 <motion.h1
                   className="font-display text-[clamp(3.2rem,12vw,8.5rem)] font-light italic leading-none"
                   initial={{ letterSpacing: "0.32em", opacity: 0, filter: "blur(10px)" }}
