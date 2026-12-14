@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="cloak"], [data-theme="cloak"] *));
+@custom-variant linen (&:where([data-theme="linen"], [data-theme="linen"] *));
+
+:root,
+[data-theme="cloak"] {
+  --ink: #07080c;
+  --weave: #0f1118;
+  --weave-2: #151824;
+  --seam: #ffffff14;
+  --seam-strong: #ffffff26;
+  --mist: #ece9f3;
+  --shade: #8e8a9f;
+  --moon: #6ff0d2;
+  --moon-ink: #04241d;
+  --ember: #ff5a6e;
+  --lamp: #f3c56b;
+  --glow: 0 0 0 1px #6ff0d233, 0 8px 40px -12px #6ff0d240;
+  color-scheme: dark;
+}
+
+[data-theme="linen"] {
+  --ink: #f3f1ec;
+  --weave: #fbfaf7;
+  --weave-2: #ebe8e1;
+  --seam: #15131c17;
+  --seam-strong: #15131c2b;
+  --mist: #15131c;
+  --shade: #5c586a;
+  --moon: #0b7a64;
+  --moon-ink: #f3fffb;
+  --ember: #c4263d;
+  --lamp: #8a5a00;
+  --glow: 0 0 0 1px #0b7a6433, 0 8px 40px -16px #0b7a6430;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-weave: var(--weave);
+  --color-weave-2: var(--weave-2);
+  --color-seam: var(--seam);
+  --color-seam-strong: var(--seam-strong);
+  --color-mist: var(--mist);
+  --color-shade: var(--shade);
+  --color-moon: var(--moon);
+  --color-moon-ink: var(--moon-ink);
+  --color-ember: var(--ember);
+  --color-lamp: var(--lamp);
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ease-cloth: cubic-bezier(0.22, 1, 0.36, 1);
+  --breakpoint-xs: 22.5rem;
+}
+
+@layer base {
+  html {
+    background: var(--ink);
+    color: var(--mist);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--moon) 35%, transparent);
+    color: var(--mist);
+  }
+  :focus-visible {
+    outline: 2px solid var(--moon);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .card {
+    background: color-mix(in oklab, var(--weave) 92%, transparent);
+    border: 1px solid var(--seam);
+    border-radius: 20px;
+  }
+  .hairline {
+    border-color: var(--seam);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--shade);
+  }
+  .prose-cloak p {
+    line-height: 1.75;
+    color: color-mix(in oklab, var(--mist) 88%, var(--shade));
+  }
+  .prose-cloak a,
+  .link {
+    color: var(--moon);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--moon) 40%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s;
+  }
+  .prose-cloak a:hover,
+  .link:hover {
+    text-decoration-color: var(--moon);
+  }
+  .prose-cloak code,
+  .code-inline {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    padding: 0.1em 0.38em;
+    border-radius: 6px;
+    background: var(--weave-2);
+    border: 1px solid var(--seam);
+    overflow-wrap: anywhere;
+  }
+  .grain {
+    position: relative;
+    isolation: isolate;
+  }
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  .weave-bg {
+    background-image:
+      repeating-linear-gradient(90deg, var(--seam) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(0deg, var(--seam) 0 1px, transparent 1px 28px);
+    mask-image: radial-gradient(ellipse at 50% 30%, black 10%, transparent 70%);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--weave-2) 0%, color-mix(in oklab, var(--weave-2) 60%, var(--mist) 8%) 50%, var(--weave-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: 8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton {
+      animation: none;
+    }
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--moon) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 18px transparent;
+  }
+}
+
+@keyframes flash-up {
+  0% {
+    color: var(--moon);
+  }
+  100% {
+    color: inherit;
+  }
+}
+@keyframes flash-down {
+  0% {
+    color: var(--ember);
+  }
+  100% {
+    color: inherit;
+  }
+}
+.flash-up {
+  animation: flash-up 1.2s var(--ease-cloth);
+}
+.flash-down {
+  animation: flash-down 1.2s var(--ease-cloth);
+}

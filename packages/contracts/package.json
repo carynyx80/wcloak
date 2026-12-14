@@ -1,0 +1,16 @@
+{
+  "name": "@qcloak/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "forge build",
+    "test": "forge test",
+    "fmt": "forge fmt",
+    "fmt:check": "forge fmt --check",
+    "snapshot": "forge snapshot",
+    "coverage": "forge coverage --no-match-coverage '(test|script|lib)/'",
+    "check-opcodes": "node script/check-opcodes.mjs",
+    "build-hashes": "node --experimental-strip-types script/BuildHashes.ts"
+  }
+}

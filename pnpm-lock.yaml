@@ -29,9 +29,12 @@ importers:
       '@qcloak/abi':
         specifier: workspace:*
         version: link:../../packages/abi
+      '@qcloak/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       drizzle-orm:
         specifier: ^0.38.0
-        version: 0.38.4(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
+        version: 0.38.4(@electric-sql/pglite@0.6.3)(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
       fastify:
         specifier: ^5.2.0
         version: 5.12.9
@@ -45,9 +48,15 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.3
+        version: 0.6.3
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.8
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       tsx:
         specifier: ^4.19.0
         version: 4.23.16
@@ -63,9 +72,12 @@ importers:
       '@qcloak/abi':
         specifier: workspace:*
         version: link:../../packages/abi
+      '@qcloak/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       drizzle-orm:
         specifier: ^0.38.0
-        version: 0.38.4(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
+        version: 0.38.4(@electric-sql/pglite@0.6.3)(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
       postgres:
         specifier: ^3.4.0
         version: 3.4.11
@@ -76,9 +88,15 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.3
+        version: 0.6.3
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.8
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       tsx:
         specifier: ^4.19.0
         version: 4.23.16
@@ -100,9 +118,12 @@ importers:
       '@qcloak/abi':
         specifier: workspace:*
         version: link:../../packages/abi
+      '@qcloak/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       drizzle-orm:
         specifier: ^0.38.0
-        version: 0.38.4(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
+        version: 0.38.4(@electric-sql/pglite@0.6.3)(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
       fastify:
         specifier: ^5.2.0
         version: 5.12.9
@@ -116,9 +137,15 @@ importers:
         specifier: ^3.24.0
         version: 3.25.76
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.3
+        version: 0.6.3
       '@types/node':
         specifier: ^22.10.0
         version: 22.20.8
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       tsx:
         specifier: ^4.19.0
         version: 4.23.16
@@ -217,6 +244,30 @@ importers:
         specifier: ^3.0.0
         version: 3.2.7(@types/debug@4.1.13)(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
 
+  packages/contracts: {}
+
+  packages/db:
+    dependencies:
+      drizzle-orm:
+        specifier: ^0.38.0
+        version: 0.38.4(@electric-sql/pglite@0.6.3)(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1)
+      postgres:
+        specifier: ^3.4.0
+        version: 3.4.11
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.6.3
+        version: 0.6.3
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.8
+      typescript:
+        specifier: ^5.7.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.0.0
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@22.20.8)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.16)
+
   packages/wots:
     dependencies:
       '@noble/hashes':
@@ -286,6 +337,9 @@ packages:
     engines: {bun: '>=1', deno: '>=2.7.10', node: '>=16'}
     peerDependencies:
       '@noble/ciphers': ^1.1.3
+
+  '@electric-sql/pglite@0.6.3':
+    resolution: {integrity: sha512-iTCYXXUbH81ZxLZ2A79/pOSpVfPlP2lzxmWSCKTfvI6C6MoXuouHPl/PJwSPbvdq9YzJX+Vqp0SmsmykrUAYOQ==}
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
@@ -3836,6 +3890,8 @@ snapshots:
     dependencies:
       '@noble/ciphers': 1.3.0
 
+  '@electric-sql/pglite@0.6.3': {}
+
   '@emnapi/runtime@1.11.3':
     dependencies:
       tslib: 2.9.1
@@ -6417,8 +6473,9 @@ snapshots:
 
   dijkstrajs@1.0.3: {}
 
-  drizzle-orm@0.38.4(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1):
+  drizzle-orm@0.38.4(@electric-sql/pglite@0.6.3)(@types/react@19.3.3)(postgres@3.4.11)(react@19.3.1):
     optionalDependencies:
+      '@electric-sql/pglite': 0.6.3
       '@types/react': 19.3.3
       postgres: 3.4.11
       react: 19.3.1

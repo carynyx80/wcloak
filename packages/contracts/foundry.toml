@@ -1,0 +1,42 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+test = "test"
+script = "script"
+solc_version = "0.8.26"
+optimizer = true
+optimizer_runs = 10000
+via_ir = false
+evm_version = "shanghai"
+bytecode_hash = "ipfs"
+cbor_metadata = true
+# ffi is used only by test/fixtures generation helpers (python reference signer); never in scripts.
+ffi = true
+# KAT tests pass the 1.8 MB kat/wots.json to JSON cheatcodes many times; lift the per-test gas cap.
+gas_limit = "18446744073709551615"
+fs_permissions = [
+  { access = "read", path = "../../kat" },
+  { access = "read", path = "./test/fixtures" },
+  { access = "read", path = "./out" },
+  { access = "read-write", path = "../../deployments" },
+]
+remappings = [
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+  "forge-std/=lib/forge-std/src/",
+]
+
+[fuzz]
+runs = 10000
+seed = "0x5163"
+
+[invariant]
+runs = 256
+depth = 64
+fail_on_revert = false
+
+[fmt]
+line_length = 120
+
+[lint]
+lint_on_build = false
