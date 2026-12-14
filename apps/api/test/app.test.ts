@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { qcloakVaultAbi } from "@qcloak/abi";
-import { relayJobs, relayStatus, cursor, type Db } from "@qcloak/db";
+import { entitlements, PRODUCT, relayJobs, relayStatus, cursor, type Db } from "@qcloak/db";
 import { memoryDb } from "@qcloak/db/testing";
 import {
   createPublicClient,
@@ -169,6 +169,14 @@ describe("api with database + chain", () => {
     expect((await app!.inject({ method: "POST", url: "/v1/relay/cancel", payload: body({ leaf: 1 }) })).statusCode).toBe(202);
     expect((await app!.inject({ method: "POST", url: "/v1/relay/cancel", payload: body({ leaf: 2 }) })).statusCode).toBe(202);
     expect((await app!.inject({ method: "POST", url: "/v1/relay/cancel", payload: body({ leaf: 3 }) })).statusCode).toBe(429);
+  });
+
+  it("RELAY_PRIORITY holders skip the per-account intake limit", async () => {
+    const db = await setup({}, { RELAY_INTAKE_PER_ACCOUNT_PER_HOUR: "1" });
+    await db.insert(entitlements).values({ account: ACCOUNT, product: PRODUCT.RELAY_PRIORITY, paidUntil: Math.floor(Date.now() / 1000) + 3600, updatedBlock: 1 });
+    const r1 = await app!.inject({ method: "POST", url: "/v1/relay/cancel", payload: body({ leaf: 1 }) });
+    expect(r1.json()).toMatchObject({ queued: true, priority: true });
+    expect((await app!.inject({ method: "POST", url: "/v1/relay/cancel", payload: body({ leaf: 2 }) })).statusCode).toBe(202);
   });
 
   it("status reports head, lag and relay float", async () => {

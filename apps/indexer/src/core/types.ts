@@ -6,13 +6,17 @@ export interface IndexedEvent {
   logIndex: number;
   /** Emitting contract (lower-case). */
   address: string;
-  /** "vault" | "router" | "keys" */
+  /** "vault" | "router" | "keys" | "credits" | "tipjar" */
   source: ContractSource;
   name: string;
   args: Record<string, string | number | boolean>;
 }
 
-export type ContractSource = "vault" | "router" | "keys";
+export type ContractSource = "vault" | "router" | "keys" | "credits" | "tipjar";
+
+/** Contracts added after the indexer was already running; each keeps its own cursor and is backfilled up to the main cursor. */
+export const LATE_SOURCES = ["credits", "tipjar"] as const;
+export type LateSource = (typeof LATE_SOURCES)[number];
 
 export interface BlockRef {
   number: number;
@@ -24,7 +28,8 @@ export interface ChainSource {
   getBlockNumber(): Promise<number>;
   /** null when the block does not exist (e.g. above a shortened head after a reorg). */
   getBlockHash(n: number): Promise<string | null>;
-  getLogs(fromBlock: number, toBlock: number): Promise<IndexedEvent[]>;
+  /** `sources` restricts the query to those contracts (default: all configured). */
+  getLogs(fromBlock: number, toBlock: number, sources?: readonly ContractSource[]): Promise<IndexedEvent[]>;
 }
 
 /** Orders events canonically. */

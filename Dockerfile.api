@@ -13,10 +13,12 @@ FROM base AS build
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/abi/package.json packages/abi/
 COPY packages/db/package.json packages/db/
+COPY packages/scan/package.json packages/scan/
 COPY apps/api/package.json apps/api/
 RUN pnpm install --frozen-lockfile --filter "api..."
 COPY packages/abi packages/abi
 COPY packages/db packages/db
+COPY packages/scan packages/scan
 COPY apps/api apps/api
 RUN pnpm --filter api build
 
@@ -26,6 +28,7 @@ ENV NODE_ENV=production
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/abi/package.json packages/abi/
 COPY packages/db/package.json packages/db/
+COPY packages/scan/package.json packages/scan/
 COPY apps/api/package.json apps/api/
 RUN pnpm install --frozen-lockfile --prod --filter "api..." && rm -rf /pnpm/store
 COPY --from=build /repo/apps/api/dist apps/api/dist

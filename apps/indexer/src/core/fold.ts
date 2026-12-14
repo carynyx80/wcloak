@@ -111,10 +111,41 @@ export type DerivedRow =
   | { table: "keys_used"; root: string; leaf: number; action: number }
   | { table: "transfers"; kind: string; account: string | null; token: string; to: string | null; amount: string; ok: boolean }
   | { table: "router_events" }
-  | { table: "key_announcements"; account: string; root: string };
+  | { table: "key_announcements"; account: string; root: string }
+  | {
+      table: "credits_purchases";
+      buyer: string;
+      beneficiary: string;
+      product: number;
+      units: number;
+      amount: string;
+      validFrom: number;
+      validUntil: number;
+    }
+  | { table: "tips"; sender: string; forAccount: string; amount: string }
+  | { table: "buybacks"; ethIn: string; tokenOut: string; minOut: string };
 
 export function derive(source: string, name: string, a: Record<string, string | number | boolean>): DerivedRow | null {
   if (source === "router") return { table: "router_events" };
+  if (source === "credits") {
+    // PriceSet / ownership events are kept in `events` only (prices are read from chain).
+    if (name !== "CreditsPurchased") return null;
+    return {
+      table: "credits_purchases",
+      buyer: str(a.buyer),
+      beneficiary: str(a.beneficiary),
+      product: num(a.product),
+      units: num(a.units),
+      amount: String(a.amount),
+      validFrom: num(a.validFrom),
+      validUntil: num(a.validUntil),
+    };
+  }
+  if (source === "tipjar") {
+    if (name === "Tipped") return { table: "tips", sender: str(a.from), forAccount: str(a.forAccount), amount: String(a.amount) };
+    if (name === "BuybackBurned") return { table: "buybacks", ethIn: String(a.ethIn), tokenOut: String(a.tokenOut), minOut: String(a.minOut) };
+    return null;
+  }
   if (source === "keys") {
     return name === "RootAnnounced" ? { table: "key_announcements", account: str(a.account), root: str(a.root) } : null;
   }

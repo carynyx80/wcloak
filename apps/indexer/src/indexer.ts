@@ -1,5 +1,5 @@
-import { adaptRangeSize, findFirstMismatch, MAX_RANGE, nextRange, REORG_WINDOW, refsToStore } from "./core/ranges.js";
-import type { BlockRef, ChainSource } from "./core/types.js";
+import { adaptRangeSize, findFirstMismatch, inWindow, MAX_RANGE, nextRange, REORG_WINDOW, refsToStore } from "./core/ranges.js";
+import type { BlockRef, ChainSource, ContractSource, LateSource } from "./core/types.js";
 import type { Logger } from "./log.js";
 import type { Store } from "./store.js";
 
@@ -9,7 +9,14 @@ export interface IndexerOptions {
   reorgWindow?: number;
   /** Stop a tick after this many ranges so health/status stay responsive during backfill. */
   maxRangesPerTick?: number;
+  /**
+   * Contracts configured after the vault was already indexed (credits, tipjar). Each has its own
+   * cursor (`cursorName`) and is backfilled from `startBlock` up to the main cursor, then follows it.
+   */
+  late?: { source: LateSource; cursorName: string; startBlock: number }[];
 }
+
+const CORE_SOURCES: ContractSource[] = ["vault", "router", "keys"];
 
 export interface TickResult {
   head: number;
@@ -57,12 +64,37 @@ export class Indexer {
     if (rolledBackFrom !== null) cur = rolledBackFrom - 1;
 
     let ranges = 0;
+    const caughtUp: { source: LateSource; cursorName: string }[] = [];
+    for (const l of this.opts.late ?? []) {
+      let lc = (await this.store.getCursorNamed(l.cursorName)) ?? l.startBlock - 1;
+      while (lc < cur && ranges < this.maxRangesPerTick) {
+        const r = nextRange(lc, cur, this.size);
+        if (!r) break;
+        let logs;
+        try {
+          logs = await this.chain.getLogs(r.from, r.to, [l.source]);
+        } catch (err) {
+          if (this.size === 1) throw err;
+          this.size = adaptRangeSize(this.size, false, this.maxRange);
+          this.log.warn("getLogs failed during backfill; shrinking range", { source: l.source, size: this.size, error: errMsg(err) });
+          continue;
+        }
+        const refs = logs.filter((x) => inWindow(x.blockNumber, head, this.window)).map((x) => ({ number: x.blockNumber, hash: x.blockHash }));
+        await this.store.applyCatchUp(l.cursorName, logs, refs, r.to);
+        lc = r.to;
+        ranges++;
+      }
+      if (lc >= cur) caughtUp.push(l);
+    }
+    const sources = [...CORE_SOURCES, ...caughtUp.map((l) => l.source)];
+    const lateCursors = caughtUp.map((l) => l.cursorName);
+
     while (ranges < this.maxRangesPerTick) {
       const r = nextRange(cur, head, this.size);
       if (!r) break;
       let logs;
       try {
-        logs = await this.chain.getLogs(r.from, r.to);
+        logs = await this.chain.getLogs(r.from, r.to, sources);
       } catch (err) {
         if (this.size === 1) throw err;
         this.size = adaptRangeSize(this.size, false, this.maxRange);
@@ -74,7 +106,7 @@ export class Indexer {
       if (endHash == null) throw new Error(`block ${r.to} not found while indexing`);
       const logRefs: BlockRef[] = logs.map((l) => ({ number: l.blockNumber, hash: l.blockHash }));
       const refs = refsToStore(logRefs, { number: r.to, hash: endHash }, head, this.window);
-      await this.store.applyRange(logs, refs, r.to);
+      await this.store.applyRange(logs, refs, r.to, lateCursors);
       cur = r.to;
       ranges++;
       // grow back only after a run of successes so a provider limit isn't hit every other call

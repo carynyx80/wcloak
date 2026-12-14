@@ -1,0 +1,35 @@
+# syntax=docker/dockerfile:1
+# Monorepo build for the "watcher" service (alerts: Exit Watch + scan watchlist). Build context = repository root.
+#   docker build -f Dockerfile.watcher -t qcloak-watcher .
+# Railway: apps/watcher/railway.json points here (builder DOCKERFILE).
+
+FROM node:22-slim AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
+RUN corepack enable
+WORKDIR /repo
+
+# ---- build: all deps (incl. esbuild), bundle src -> apps/watcher/dist ----
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/db/package.json packages/db/
+COPY packages/scan/package.json packages/scan/
+COPY apps/watcher/package.json apps/watcher/
+RUN pnpm install --frozen-lockfile --filter "watcher..."
+COPY packages/db packages/db
+COPY packages/scan packages/scan
+COPY apps/watcher apps/watcher
+RUN pnpm --filter watcher build
+
+# ---- runtime: production deps only + the bundle ----
+FROM base AS runtime
+ENV NODE_ENV=production
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/db/package.json packages/db/
+COPY packages/scan/package.json packages/scan/
+COPY apps/watcher/package.json apps/watcher/
+RUN pnpm install --frozen-lockfile --prod --filter "watcher..." && rm -rf /pnpm/store
+COPY --from=build /repo/apps/watcher/dist apps/watcher/dist
+WORKDIR /repo/apps/watcher
+USER node
+EXPOSE 8080
+CMD ["node", "--enable-source-maps", "dist/index.js"]

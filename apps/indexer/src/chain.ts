@@ -1,4 +1,4 @@
-import { qcloakKeysAbi, qcloakVaultAbi, verifierRouterAbi } from "@qcloak/abi";
+import { qcloakCreditsAbi, qcloakKeysAbi, qcloakTipJarAbi, qcloakVaultAbi, verifierRouterAbi } from "@qcloak/abi";
 import { createPublicClient, decodeEventLog, fallback, http, type Abi, type Address, type PublicClient } from "viem";
 import type { ChainSource, ContractSource, IndexedEvent } from "./core/types.js";
 
@@ -6,6 +6,8 @@ export interface Contracts {
   vault?: Address;
   router?: Address;
   keys?: Address;
+  credits?: Address;
+  tipjar?: Address;
 }
 
 export function makeClient(urls: string[]): PublicClient {
@@ -36,6 +38,8 @@ export class ViemChainSource implements ChainSource {
     if (contracts.vault) this.bySource.set(contracts.vault.toLowerCase(), { source: "vault", abi: qcloakVaultAbi as Abi });
     if (contracts.router) this.bySource.set(contracts.router.toLowerCase(), { source: "router", abi: verifierRouterAbi as Abi });
     if (contracts.keys) this.bySource.set(contracts.keys.toLowerCase(), { source: "keys", abi: qcloakKeysAbi as Abi });
+    if (contracts.credits) this.bySource.set(contracts.credits.toLowerCase(), { source: "credits", abi: qcloakCreditsAbi as Abi });
+    if (contracts.tipjar) this.bySource.set(contracts.tipjar.toLowerCase(), { source: "tipjar", abi: qcloakTipJarAbi as Abi });
   }
 
   async getBlockNumber(): Promise<number> {
@@ -52,8 +56,8 @@ export class ViemChainSource implements ChainSource {
     }
   }
 
-  async getLogs(fromBlock: number, toBlock: number): Promise<IndexedEvent[]> {
-    const addresses = [...this.bySource.keys()] as Address[];
+  async getLogs(fromBlock: number, toBlock: number, sources?: readonly ContractSource[]): Promise<IndexedEvent[]> {
+    const addresses = [...this.bySource.entries()].filter(([, m]) => !sources || sources.includes(m.source)).map(([a]) => a) as Address[];
     if (addresses.length === 0) return [];
     const logs = await this.client.getLogs({ address: addresses, fromBlock: BigInt(fromBlock), toBlock: BigInt(toBlock) });
     const out: IndexedEvent[] = [];

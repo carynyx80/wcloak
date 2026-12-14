@@ -1,5 +1,5 @@
-import { and, asc, eq, gte, inArray, isNotNull, lte } from "drizzle-orm";
-import { relayJobs, relayStatus, type Db } from "@qcloak/db";
+import { and, asc, eq, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
+import { isActive, paidUntilOf, PRODUCT, relayJobs, relayStatus, type Db } from "@qcloak/db";
 import type { Address, Hex } from "viem";
 import type { RelayChain } from "./chain.js";
 import { cancelExitCalldata } from "./guard.js";
@@ -121,7 +121,11 @@ export class RelayWorker {
       .select()
       .from(relayJobs)
       .where(and(eq(relayJobs.status, "queued"), lte(relayJobs.nextAttemptAt, new Date(now))))
-      .orderBy(asc(relayJobs.createdAt))
+      // RELAY_PRIORITY entitlement holders are dequeued first (docs/token/spec.md, Relay change).
+      .orderBy(
+        sql`CASE WHEN EXISTS (SELECT 1 FROM entitlements e WHERE e.account = ${relayJobs.account} AND e.product = ${PRODUCT.RELAY_PRIORITY} AND e.paid_until > ${Math.floor(now / 1000)}) THEN 0 ELSE 1 END`,
+        asc(relayJobs.createdAt),
+      )
       .limit(this.opts.batch ?? 5);
     for (const job of queued) {
       const stop = await this.processJob(job);
@@ -137,9 +141,11 @@ export class RelayWorker {
       .select({ account: relayJobs.account, sentAt: relayJobs.sentAt })
       .from(relayJobs)
       .where(and(isNotNull(relayJobs.sentAt), gte(relayJobs.sentAt, hourAgo), inArray(relayJobs.status, ["sent", "confirmed", "failed"])));
+    // Priority accounts skip the per-account hourly limit; the global limit still applies.
+    const priority = isActive(await paidUntilOf(this.db, job.account, PRODUCT.RELAY_PRIORITY), Math.floor(now / 1000));
     const decision = checkLimits(
       sends.map((s) => s.sentAt!.getTime()),
-      sends.filter((s) => s.account === job.account).map((s) => s.sentAt!.getTime()),
+      priority ? [] : sends.filter((s) => s.account === job.account).map((s) => s.sentAt!.getTime()),
       now,
       this.opts.limits,
     );

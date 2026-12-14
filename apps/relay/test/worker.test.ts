@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relayJobs, relayStatus, type Db } from "@qcloak/db";
+import { entitlements, PRODUCT, relayJobs, relayStatus, type Db } from "@qcloak/db";
 import { memoryDb } from "@qcloak/db/testing";
 import { eq } from "drizzle-orm";
 import { keccak256, toHex, type Address, type Hex } from "viem";
@@ -158,5 +158,33 @@ describe("relay worker", () => {
     await setup(db, new FakeRelayChain(), { t: 1 }).recover();
     const [j] = await db.select().from(relayJobs).where(eq(relayJobs.id, id));
     expect(j!.status).toBe("queued");
+  });
+
+  it("RELAY_PRIORITY: dequeued first and skips the per-account limit, but not the global limit; still only cancelExit", async () => {
+    const { db } = await memoryDb();
+    const chain = new FakeRelayChain();
+    const clock = { t: 10_000_000_000 };
+    const w = setup(db, chain, clock, { perAccountPerHour: 1, globalPerHour: 3 });
+    // B queued first (older), A has priority
+    for (let i = 0; i < 2; i++) await addJob(db, B, 20 + i, new Date(1));
+    for (let i = 0; i < 3; i++) await addJob(db, A, 30 + i, new Date(2 + i));
+    await db.insert(entitlements).values({ account: A, product: PRODUCT.RELAY_PRIORITY, paidUntil: clock.t / 1000 + 3600, updatedBlock: 1 });
+    await w.tick();
+    const jobs = await db.select().from(relayJobs);
+    const sent = jobs.filter((j) => j.status === "sent");
+    expect(sent).toHaveLength(3); // global limit holds
+    expect(sent.every((j) => j.account === A)).toBe(true); // 3 sends from A despite perAccountPerHour = 1
+    expect(chain.signed.every((s) => s.to === VAULT && s.data.startsWith(CANCEL_EXIT_SELECTOR))).toBe(true);
+  });
+
+  it("an expired RELAY_PRIORITY entitlement gives no priority", async () => {
+    const { db } = await memoryDb();
+    const chain = new FakeRelayChain();
+    const clock = { t: 10_000_000_000 };
+    const w = setup(db, chain, clock, { perAccountPerHour: 1, globalPerHour: 10 });
+    for (let i = 0; i < 2; i++) await addJob(db, A, 40 + i);
+    await db.insert(entitlements).values({ account: A, product: PRODUCT.RELAY_PRIORITY, paidUntil: clock.t / 1000, updatedBlock: 1 });
+    await w.tick();
+    expect((await db.select().from(relayJobs).where(eq(relayJobs.status, "sent"))).length).toBe(1);
   });
 });

@@ -1,4 +1,12 @@
-import type { ChainSource, IndexedEvent } from "../src/core/types.js";
+import type { ChainSource, ContractSource, IndexedEvent } from "../src/core/types.js";
+
+const ADDR: Record<ContractSource, string> = {
+  vault: "0x00000000000000000000000000000000000000b1",
+  router: "0x00000000000000000000000000000000000000b2",
+  keys: "0x00000000000000000000000000000000000000b3",
+  credits: "0x00000000000000000000000000000000000000c1",
+  tipjar: "0x00000000000000000000000000000000000000c2",
+};
 
 type Spec = Omit<IndexedEvent, "blockNumber" | "blockHash" | "logIndex" | "address" | "txHash" | "source"> & {
   source?: IndexedEvent["source"];
@@ -33,7 +41,7 @@ export class FakeChain implements ChainSource {
       list.push({
         ...s,
         source: s.source ?? "vault",
-        address: s.source === "router" ? "0x00000000000000000000000000000000000000b2" : s.source === "keys" ? "0x00000000000000000000000000000000000000b3" : "0x00000000000000000000000000000000000000b1",
+        address: ADDR[s.source ?? "vault"],
         txHash: s.txHash ?? "0x" + (this.fork.toString(16).padStart(4, "0") + n.toString(16).padStart(8, "0") + logIndex.toString(16).padStart(4, "0")).padStart(64, "0"),
         blockNumber: n,
         blockHash: this.hashes[n]!,
@@ -55,11 +63,11 @@ export class FakeChain implements ChainSource {
   async getBlockHash(n: number) {
     return this.hashes[n] ?? null;
   }
-  async getLogs(from: number, to: number) {
+  async getLogs(from: number, to: number, sources?: readonly ContractSource[]) {
     this.calls.getLogs++;
     if (to - from + 1 > this.failAbove) throw new Error("query returned more than 10000 results");
     const out: IndexedEvent[] = [];
-    for (let i = from; i <= to; i++) out.push(...(this.logs.get(i) ?? []).map((e) => ({ ...e, blockHash: this.hashes[i]! })));
+    for (let i = from; i <= to; i++) out.push(...(this.logs.get(i) ?? []).filter((e) => !sources || sources.includes(e.source)).map((e) => ({ ...e, blockHash: this.hashes[i]! })));
     return out;
   }
 }

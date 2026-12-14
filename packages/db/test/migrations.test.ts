@@ -24,7 +24,7 @@ describe("schema.ts matches migration DDL", () => {
     const res = await db.execute(sql`SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public'`);
     const have = new Set(rowsOf(res).map((r) => `${r.table_name}.${r.column_name}`));
     const tables = (Object.values(schema) as unknown[]).filter((v) => typeof v === "object" && v !== null && Symbol.for("drizzle:IsDrizzleTable") in v) as PgTable[];
-    expect(tables.length).toBe(11);
+    expect(tables.length).toBe(21);
     const want = tables.flatMap((t) => {
       const c = getTableConfig(t);
       return c.columns.map((col) => `${c.name}.${col.name}`);

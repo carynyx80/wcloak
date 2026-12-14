@@ -3,7 +3,14 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "Dockerfile.api",
-    "watchPatterns": ["apps/api/**", "packages/db/**", "packages/abi/**", "Dockerfile.api", "pnpm-lock.yaml"]
+    "watchPatterns": [
+      "apps/api/**",
+      "packages/db/**",
+      "packages/abi/**",
+      "packages/scan/**",
+      "Dockerfile.api",
+      "pnpm-lock.yaml"
+    ]
   },
   "deploy": {
     "healthcheckPath": "/healthz",

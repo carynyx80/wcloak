@@ -4,7 +4,8 @@ import { makeClient, ViemChainSource } from "./chain.js";
 import { loadEnv, rpcUrls, type Env } from "./env.js";
 import { errMsg, Indexer } from "./indexer.js";
 import { createLogger } from "./log.js";
-import { Store } from "./store.js";
+import { lateCursorName, Store } from "./store.js";
+import type { IndexerOptions } from "./indexer.js";
 
 const log = createLogger("indexer");
 
@@ -30,7 +31,20 @@ function configured(env: Env) {
     vault: !!env.VAULT_ADDRESS,
     router: !!env.ROUTER_ADDRESS,
     keys: !!env.KEYS_ADDRESS,
+    credits: !!env.CREDITS_ADDRESS,
+    tipjar: !!env.TIPJAR_ADDRESS,
   };
+}
+
+function contracts(env: Env) {
+  return { vault: env.VAULT_ADDRESS, router: env.ROUTER_ADDRESS, keys: env.KEYS_ADDRESS, credits: env.CREDITS_ADDRESS, tipjar: env.TIPJAR_ADDRESS };
+}
+
+function lateSources(env: Env): NonNullable<IndexerOptions["late"]> {
+  const out: NonNullable<IndexerOptions["late"]> = [];
+  if (env.CREDITS_ADDRESS) out.push({ source: "credits", cursorName: lateCursorName("credits", env.CREDITS_ADDRESS), startBlock: env.CREDITS_START_BLOCK ?? env.START_BLOCK });
+  if (env.TIPJAR_ADDRESS) out.push({ source: "tipjar", cursorName: lateCursorName("tipjar", env.TIPJAR_ADDRESS), startBlock: env.TIPJAR_START_BLOCK ?? env.START_BLOCK });
+  return out;
 }
 
 function serveHealth(port: number, get: () => Health): Server {
@@ -54,7 +68,7 @@ async function main() {
   const env = loadEnv();
   const conf = configured(env);
   const urls = rpcUrls(env);
-  const hasContracts = conf.vault || conf.router || conf.keys;
+  const hasContracts = conf.vault || conf.router || conf.keys || conf.credits || conf.tipjar;
   const reindex = process.argv.includes("reindex");
 
   const health: Health = { state: "starting", chainId: env.CHAIN_ID, chainHead: null, indexedBlock: null, lagBlocks: null, configured: conf };
@@ -68,8 +82,8 @@ async function main() {
     const { db, close } = connectDb(env.DATABASE_URL);
     await runMigrations(db);
     const store = new Store(db);
-    const chain = new ViemChainSource(makeClient(urls), { vault: env.VAULT_ADDRESS, router: env.ROUTER_ADDRESS, keys: env.KEYS_ADDRESS });
-    const indexer = new Indexer(chain, store, { startBlock: env.START_BLOCK, maxRange: env.LOG_RANGE, reorgWindow: env.REORG_WINDOW, maxRangesPerTick: 1_000_000 }, log);
+    const chain = new ViemChainSource(makeClient(urls), contracts(env));
+    const indexer = new Indexer(chain, store, { startBlock: env.START_BLOCK, maxRange: env.LOG_RANGE, reorgWindow: env.REORG_WINDOW, maxRangesPerTick: 1_000_000, late: lateSources(env) }, log);
     log.info("reindex: dropping indexed data", { startBlock: env.START_BLOCK });
     await store.reset(env.START_BLOCK);
     const r = await indexer.syncToHead();
@@ -124,8 +138,8 @@ async function main() {
   }
 
   const store = new Store(db);
-  const chain = new ViemChainSource(client, { vault: env.VAULT_ADDRESS, router: env.ROUTER_ADDRESS, keys: env.KEYS_ADDRESS });
-  const indexer = new Indexer(chain, store, { startBlock: env.START_BLOCK, maxRange: env.LOG_RANGE, reorgWindow: env.REORG_WINDOW }, log);
+  const chain = new ViemChainSource(client, contracts(env));
+  const indexer = new Indexer(chain, store, { startBlock: env.START_BLOCK, maxRange: env.LOG_RANGE, reorgWindow: env.REORG_WINDOW, late: lateSources(env) }, log);
   health.state = "syncing";
   log.info("indexer started", { chainId: env.CHAIN_ID, startBlock: env.START_BLOCK });
 

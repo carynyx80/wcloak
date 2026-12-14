@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import cors from "@fastify/cors";
 import rateLimit from "@fastify/rate-limit";
 import { qcloakVaultAbi } from "@qcloak/abi";
-import { accounts, cursor, events, exits, keysUsed, relayJobs, relayStatus, type Db } from "@qcloak/db";
+import { accounts, cursor, events, exits, isActive, keysUsed, paidUntilOf, PRODUCT, relayJobs, relayStatus, type Db } from "@qcloak/db";
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm";
 import Fastify, { type FastifyInstance, type FastifyReply } from "fastify";
 import { BaseError, ContractFunctionRevertedError, isAddress, type Address, type PublicClient } from "viem";
@@ -11,6 +11,8 @@ import { BtcScanner, detectBtcAddressType, UpstreamError } from "./btc.js";
 import type { Env } from "./env.js";
 import type { Logger } from "./log.js";
 import { relayCancelBody } from "./relay-body.js";
+import { registerTokenRoutes } from "./token-routes.js";
+import { tokenAddress } from "./env.js";
 
 export interface RpcEndpoint {
   name: string;
@@ -64,7 +66,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   await app.register(cors, {
     origin: env.CORS_ORIGIN && env.CORS_ORIGIN.length ? env.CORS_ORIGIN : false,
-    methods: ["GET", "POST"],
+    methods: ["GET", "POST", "DELETE"],
     maxAge: 600,
   });
   await app.register(rateLimit, {
@@ -86,7 +88,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   });
   app.setErrorHandler((err: { statusCode?: number; message?: string }, _req, reply) => {
     const status = err.statusCode && err.statusCode >= 400 && err.statusCode < 500 ? err.statusCode : 500;
-    if (status === 500) log.error("unhandled error", { error: String(err.message ?? "").slice(0, 200) });
+    // Redact parenthesised details (e.g. Postgres "Key (target)=(…)") so user data never reaches logs.
+    if (status === 500) log.error("unhandled error", { error: String(err.message ?? "").replace(/\([^)]*\)/g, "(…)").slice(0, 200) });
     return reply.code(status).send({ error: status === 500 ? "internal_error" : "bad_request", message: status === 500 ? "Internal error." : err.message });
   });
   app.setNotFoundHandler((_req, reply) => reply.code(404).send({ error: "not_found" }));
@@ -97,7 +100,12 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     vault: !!env.VAULT_ADDRESS,
     router: !!env.ROUTER_ADDRESS,
     keys: !!env.KEYS_ADDRESS,
+    token: !!tokenAddress(env),
+    credits: !!env.CREDITS_ADDRESS,
+    tipjar: !!env.TIPJAR_ADDRESS,
   });
+
+  await registerTokenRoutes(app, { env, db, client, log, now });
 
   app.get("/healthz", async () => ({ ok: true, configured: configured() }));
 
@@ -160,6 +168,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       relay,
       lastEvents,
       contracts: { vault: env.VAULT_ADDRESS ?? null, router: env.ROUTER_ADDRESS ?? null, keys: env.KEYS_ADDRESS ?? null },
+      watcher: await app.watcherInfo().then((w) => (w.watcher ? { ...w.watcher, channels: w.channels } : null)),
       time: new Date(now()).toISOString(),
     };
     statusCache = { at: now(), body };
@@ -253,7 +262,9 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       .select({ n: sql<number>`count(*)::int` })
       .from(relayJobs)
       .where(and(eq(relayJobs.account, account), gte(relayJobs.createdAt, new Date(now() - 3600_000))));
-    if ((recent[0]?.n ?? 0) >= env.RELAY_INTAKE_PER_ACCOUNT_PER_HOUR) {
+    // RELAY_PRIORITY holders skip the per-account intake limit (the relay's global limit still applies).
+    const priority = isActive(await paidUntilOf(db, account, PRODUCT.RELAY_PRIORITY), Math.floor(now() / 1000));
+    if (!priority && (recent[0]?.n ?? 0) >= env.RELAY_INTAKE_PER_ACCOUNT_PER_HOUR) {
       return reply.code(429).send({ error: "rate_limited", message: "Too many relay requests for this account in the last hour." });
     }
 
@@ -292,7 +303,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
         .where(and(eq(relayJobs.account, account), eq(relayJobs.nonce, Number(nonce)), eq(relayJobs.leaf, leaf)));
       return reply.code(200).send({ queued: true, id: row?.id, status: row?.status, duplicate: true });
     }
-    return reply.code(202).send({ queued: true, id });
+    return reply.code(202).send({ queued: true, id, priority });
   });
 
   const idParam = z.object({ id: z.string().uuid() });

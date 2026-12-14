@@ -35,6 +35,17 @@ export const envSchema = z.object({
   VAULT_ADDRESS: optAddress,
   ROUTER_ADDRESS: optAddress,
   KEYS_ADDRESS: optAddress,
+  // $QCLOAK utility (docs/token/spec.md). All optional: /v1/token answers {configured:false} until set.
+  QCLOAK_TOKEN_ADDRESS: optAddress,
+  /** Alias of QCLOAK_TOKEN_ADDRESS. */
+  TOKEN_ADDRESS: optAddress,
+  CREDITS_ADDRESS: optAddress,
+  TIPJAR_ADDRESS: optAddress,
+  TOKEN_TRADE_URL: z.preprocess(blankToUndef, z.string().url().refine((u) => u.startsWith("https://"), "must be https").optional()),
+  /** Shown before the watcher has reported its bot name. */
+  TELEGRAM_BOT_USERNAME: z.preprocess(blankToUndef, z.string().regex(/^[A-Za-z0-9_]{3,64}$/).optional()),
+  WATCH_TEST_PER_ACCOUNT_PER_HOUR: int(3, 1),
+  WATCH_MAX_CHANNELS: int(5, 1),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -48,6 +59,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
     process.exit(1);
   }
   return r.data;
+}
+
+export function tokenAddress(env: Env): `0x${string}` | undefined {
+  return env.QCLOAK_TOKEN_ADDRESS ?? env.TOKEN_ADDRESS;
 }
 
 export function rpcUrls(env: Env): string[] {

@@ -23,6 +23,11 @@ export const envSchema = z.object({
   ROUTER_ADDRESS: optAddress,
   KEYS_ADDRESS: optAddress,
   START_BLOCK: int(0),
+  CREDITS_ADDRESS: optAddress,
+  TIPJAR_ADDRESS: optAddress,
+  /** Deployment blocks of the late contracts (default START_BLOCK). Backfilled independently of the vault cursor. */
+  CREDITS_START_BLOCK: z.preprocess(blankToUndef, z.coerce.number().int().min(0).optional()),
+  TIPJAR_START_BLOCK: z.preprocess(blankToUndef, z.coerce.number().int().min(0).optional()),
   POLL_INTERVAL_MS: int(4000, 250),
   LOG_RANGE: int(2000, 1),
   REORG_WINDOW: int(64, 1),
