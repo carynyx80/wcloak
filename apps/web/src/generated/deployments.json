@@ -1,1 +1,52 @@
-{}
+{
+  "4663": {
+    "addresses": {
+      "EcdsaVerifier": "0x09170D6364644b6ac024747a999a5932d8e4e60b",
+      "QcloakKeys": "0x5E1Fa075Bf399BBAaAEB6D1743acd2B43Ce27e5D",
+      "QcloakVault": "0x50a9B0dbd75C5b0c680710dd75A8EB408E59D059",
+      "QcloakVerifierRouter": "0xe442D649352D11BBf8C0487FeE670C85A48012DC",
+      "WotsVerifier": "0x7b01198C83Bc5790510489413Fa134B3Abfe40dB"
+    },
+    "blockNumber": 137850381,
+    "chainId": 4663,
+    "compiler": {
+      "evmVersion": "shanghai",
+      "optimizer": true,
+      "optimizerRuns": 10000,
+      "solc": "0.8.26+commit.8a97fa7a",
+      "viaIR": false
+    },
+    "deployer": "0x54d6A3C2cED47946CD7659C9adc28E6239370d16",
+    "gitCommit": "fd861e2d7f8205a820a5c9a68dfb858eea381947",
+    "routerAdmin": "0x54d6A3C2cED47946CD7659C9adc28E6239370d16",
+    "vaultOwner": "0x54d6A3C2cED47946CD7659C9adc28E6239370d16",
+    "transactions": {
+      "WotsVerifier": {
+        "hash": "0x541aee7a4c793dacec6f8e61d601baf91c794056c32d1f87026c6ff5fb3bca81",
+        "blockNumber": 137850427,
+        "gasUsed": 282465
+      },
+      "EcdsaVerifier": {
+        "hash": "0x0bda59c3c8a6e1fd1d5a40f09857aacbc6d1c284061f208bf2d098aac4d06eaa",
+        "blockNumber": 137850448,
+        "gasUsed": 209365
+      },
+      "QcloakVerifierRouter": {
+        "hash": "0xa6288ef57be5389aeac030cf0edefa065184ef71b8713596b3e01ffe386c21c3",
+        "blockNumber": 137850470,
+        "gasUsed": 543163
+      },
+      "QcloakVault": {
+        "hash": "0xefb5559dfaca7f7d7b7440c049ff48a4f5295198635cd8da8d0fd1fed865a8fe",
+        "blockNumber": 137850492,
+        "gasUsed": 2757744
+      },
+      "QcloakKeys": {
+        "hash": "0xaa900172f9f700c13aa312acd2714f778491a353999578547aa186db9585f40e",
+        "blockNumber": 137850514,
+        "gasUsed": 122806
+      }
+    },
+    "deployBlock": 137850427
+  }
+}

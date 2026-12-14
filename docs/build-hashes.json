@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "chainId": 4663,
+  "blockNumber": 137850561,
+  "blockHash": "0x5523b918ab12c7e8a00d1daed77af8770fc9be01a2ebd04a17f9b0806f402a9d",
+  "gitCommit": "fd861e2d7f8205a820a5c9a68dfb858eea381947",
+  "compiler": {
+    "evmVersion": "shanghai",
+    "optimizer": true,
+    "optimizerRuns": 10000,
+    "solc": "0.8.26+commit.8a97fa7a",
+    "viaIR": false
+  },
+  "masking": "immutable reference byte ranges (forge artifact deployedBytecode.immutableReferences) are set to 0x00 in both the on-chain code and the artifact before keccak256",
+  "contracts": {
+    "EcdsaVerifier": {
+      "address": "0x09170D6364644b6ac024747a999a5932d8e4e60b",
+      "codeHash": "0x5e97457902b64ebaf8132762cbfa03b1b6f7975e2cdc70abbe20bee66e6f6d3e",
+      "codeSize": 721,
+      "maskedCodeHash": "0x5e97457902b64ebaf8132762cbfa03b1b6f7975e2cdc70abbe20bee66e6f6d3e",
+      "artifactMaskedHash": "0x5e97457902b64ebaf8132762cbfa03b1b6f7975e2cdc70abbe20bee66e6f6d3e",
+      "immutableReferences": [],
+      "immutableValues": [],
+      "match": true
+    },
+    "QcloakKeys": {
+      "address": "0x5E1Fa075Bf399BBAaAEB6D1743acd2B43Ce27e5D",
+      "codeHash": "0x280f923a99e4bc1fe02e027717b72dec4b9a4eed933efb983e4bb64caa981919",
+      "codeSize": 321,
+      "maskedCodeHash": "0x280f923a99e4bc1fe02e027717b72dec4b9a4eed933efb983e4bb64caa981919",
+      "artifactMaskedHash": "0x280f923a99e4bc1fe02e027717b72dec4b9a4eed933efb983e4bb64caa981919",
+      "immutableReferences": [],
+      "immutableValues": [],
+      "match": true
+    },
+    "QcloakVault": {
+      "address": "0x50a9B0dbd75C5b0c680710dd75A8EB408E59D059",
+      "codeHash": "0x4e0a9b4863f911e1fd9b45597ad219d8c63bc417cfacee26e56b319f09f78ed2",
+      "codeSize": 12479,
+      "maskedCodeHash": "0x722476b6a307b335c2dd06a333b112b7c32b7b302046cd4ab12bf59bcc3442c1",
+      "artifactMaskedHash": "0x722476b6a307b335c2dd06a333b112b7c32b7b302046cd4ab12bf59bcc3442c1",
+      "immutableReferences": [
+        {
+          "start": 778,
+          "length": 32
+        },
+        {
+          "start": 1661,
+          "length": 32
+        },
+        {
+          "start": 3130,
+          "length": 32
+        },
+        {
+          "start": 9501,
+          "length": 32
+        }
+      ],
+      "immutableValues": [
+        "0x0000000000000000000000007b01198c83bc5790510489413fa134b3abfe40db",
+        "0x00000000000000000000000054d6a3c2ced47946cd7659c9adc28e6239370d16",
+        "0x00000000000000000000000054d6a3c2ced47946cd7659c9adc28e6239370d16",
+        "0x0000000000000000000000007b01198c83bc5790510489413fa134b3abfe40db"
+      ],
+      "match": true
+    },
+    "QcloakVerifierRouter": {
+      "address": "0xe442D649352D11BBf8C0487FeE670C85A48012DC",
+      "codeHash": "0x26177e45ffabc36aa7178468a6f2004222671a944b94550838675e9ebfb96b77",
+      "codeSize": 1857,
+      "maskedCodeHash": "0x26177e45ffabc36aa7178468a6f2004222671a944b94550838675e9ebfb96b77",
+      "artifactMaskedHash": "0x26177e45ffabc36aa7178468a6f2004222671a944b94550838675e9ebfb96b77",
+      "immutableReferences": [],
+      "immutableValues": [],
+      "match": true
+    },
+    "WotsVerifier": {
+      "address": "0x7b01198C83Bc5790510489413Fa134B3Abfe40dB",
+      "codeHash": "0x94c86b5333cd8cd402957fd64024f4dc459d421d97640248ec275a58596ac069",
+      "codeSize": 1062,
+      "maskedCodeHash": "0x94c86b5333cd8cd402957fd64024f4dc459d421d97640248ec275a58596ac069",
+      "artifactMaskedHash": "0x94c86b5333cd8cd402957fd64024f4dc459d421d97640248ec275a58596ac069",
+      "immutableReferences": [],
+      "immutableValues": [],
+      "match": true
+    }
+  }
+}
