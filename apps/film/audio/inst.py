@@ -26,7 +26,7 @@ def supersaw(f, n, voices=7, detune=22.0, spread=0.85, seed=0, center_gain=1.4):
 
 
 def pad_chord(notes, gate, attack=1.5, release=1.5, cutoff=2500.0, cutoff_end=None, q=0.6,
-              voices=7, detune=20.0, seed=0, sine_layer=0.35, spread=0.85):
+              voices=7, detune=20.0, seed=0, sine_layer=0.35, spread=0.85, hp=130.0):
     """Supersaw chord through a (swept) low-pass, slow ADSR, plus a soft sine
     layer an octave below the top for warmth."""
     env = adsr(gate, attack, 0.6, 0.85, release)
@@ -42,6 +42,8 @@ def pad_chord(notes, gate, attack=1.5, release=1.5, cutoff=2500.0, cutoff_end=No
     else:
         fc = cutoff * (cutoff_end / cutoff) ** np.linspace(0, 1, n)
         x = sweep(sweep(x, "lp", fc, q), "lp", fc, q)
+    if hp:
+        x = filt(x, "hp", hp, 0.7)
     return x * env
 
 
@@ -237,3 +239,29 @@ def glitch(stab, seed=0):
     tail = fade(bitcrush(tail, 5, 6), 0.001, 0.02)
     gaps = np.zeros((2, smp(0.006)))
     return np.concatenate([head, gaps] + sum([[r_, gaps] for r_ in reps], []) + [tail], axis=1)
+
+
+VOWELS = {"a": ((800, 1.0, 80), (1150, 0.5, 90), (2900, 0.25, 120)),
+          "o": ((450, 1.0, 70), (800, 0.4, 80), (2830, 0.1, 100)),
+          "u": ((325, 1.0, 50), (700, 0.2, 60), (2530, 0.08, 100))}
+
+
+def choir(notes, gate, vowel="a", attack=1.0, release=1.5, seed=0, voices=5):
+    """Synthetic 'aah' pad: detuned saw stack with slow vibrato through three
+    parallel formant band-passes."""
+    env = adsr(gate, attack, 0.5, 0.9, release)
+    n = env.size
+    t = tvec(n)
+    r = rng(seed)
+    x = np.zeros((2, n))
+    for k, m in enumerate(notes):
+        f0 = float(mtof(m))
+        for v in range(voices):
+            vib = 1 + 0.004 * np.sin(TAU * r.uniform(4.5, 5.8) * t + r.random() * TAU)
+            det = 2 ** (r.uniform(-12, 12) / 1200)
+            x += pan(saw(f0 * det * vib, n, r.random()), r.uniform(-0.8, 0.8))
+    x /= np.sqrt(len(notes) * voices)
+    y = np.zeros_like(x)
+    for f, g, bw in VOWELS[vowel]:
+        y += g * filt(x, "bp", f, f / bw, order=2)
+    return y * env * 2.5

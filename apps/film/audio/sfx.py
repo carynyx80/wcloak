@@ -133,7 +133,7 @@ def burn(seed=0):
             cr[i] += r.uniform(-1, 1) * np.exp(-i / SR / 0.25)
     cr = filt(cr, "bp", 3000, 0.8) * 3.0
     wh = filt(r.standard_normal(n), "lp", 500) * np.sin(np.pi * np.clip(t / 0.35, 0, 1)) * 0.25
-    return fade(click * 0.8 + tone + cr + wh, 0, 0.05)
+    return fade(click * 0.4 + tone + cr + wh, 0, 0.05)
 
 
 def glass(seed=0):
@@ -145,7 +145,7 @@ def glass(seed=0):
     r = rng(seed)
     x = np.zeros((2, n))
     thud = sine(90 * (1 + np.exp(-t / 0.02)), n) * perc(n, 0.001, 0.08) * 0.8
-    crack = filt(r.standard_normal(n), "hp", 3000) * perc(n, 0.0003, 0.02) * 1.5
+    crack = filt(r.standard_normal(n), "hp", 3000) * perc(n, 0.0003, 0.02) * 0.8
     x += np.vstack([thud + crack, thud + crack])
     for k in range(140):
         d = r.exponential(0.12) if k < 110 else r.uniform(0.2, 1.1)
@@ -210,10 +210,10 @@ def shimmer(length, seed=0, density=60):
         f = float(mtof(notes[r.integers(len(notes))]))
         tt = tvec(L)
         g = np.sin(TAU * f * tt) + 0.2 * np.sin(TAU * f * 2 * tt)
-        g *= np.hanning(L) * r.uniform(0.2, 0.6)
+        g *= np.hanning(L) * r.uniform(0.05, 0.22)
         x[:, i:i + L] += pan(g, r.uniform(-0.9, 0.9))
     t = tvec(n)
-    sz = filt(white(n, seed + 1, 2), "hp", 7000) * np.sin(np.pi * t / length) ** 2 * 0.08
+    sz = filt(white(n, seed + 1, 2), "hp", 7000) * np.sin(np.pi * t / length) ** 2 * 0.035
     return fade(x + sz, 0.01, 0.1)
 
 
@@ -266,7 +266,7 @@ def build():
     jit[0] = jit[-1] = 0.0
     for k, tt in enumerate(np.sort(base + jit)):
         x = tick(100 + k, pitch=1 + r.uniform(-0.05, 0.05))
-        put(x, tt, r.uniform(0.15, 0.24), p=r.uniform(-0.25, 0.25), room=0.3)
+        put(x, tt, r.uniform(0.055, 0.095), p=r.uniform(-0.25, 0.25), room=0.3)
     F.cue(0.3, "key ticks (40) 0.3-3.0")
 
     put(whoosh(seed=3), 7.0 - 0.45, 0.45, hall=0.25)
@@ -287,15 +287,15 @@ def build():
     for k in range(33):
         tt = 24.5 + k * 0.125
         x = tick(200 + k, pitch=1.0 + 0.35 * k / 32, bright=1.2)
-        put(x, tt, 0.20 + 0.06 * (k % 4 == 0), p=0.1 * np.sin(k), room=0.2)
+        put(x, tt, 0.11 + 0.04 * (k % 4 == 0), p=0.1 * np.sin(k), room=0.2)
     F.cue(24.5, "counter ticks 16ths 24.5-28.5")
 
-    put(cloth(1.1, seed=5), 30.0, 0.55, hall=0.3)
+    put(cloth(1.1, seed=5), 30.0, 0.45, hall=0.3)
     F.cue(30.0, "cloth swish (veil sweep)")
 
-    put(lock_click(11, 1.0), 37.5, 0.5, p=-0.45, room=0.4)
+    put(lock_click(11, 1.0), 37.5, 0.18, p=-0.45, room=0.4)
     F.cue(37.5, "lock click 1 (left)")
-    put(lock_click(12, 1.06), 38.0, 0.5, p=0.45, room=0.4)
+    put(lock_click(12, 1.06), 38.0, 0.18, p=0.45, room=0.4)
     F.cue(38.0, "lock click 2 (right)")
     # unlock chord 38.5, C major add9 bells strummed + low swell
     for k, m in enumerate((60, 67, 72, 76, 79, 86)):
@@ -305,25 +305,25 @@ def build():
     put(sw, 38.5, 0.12, hall=0.3)
     F.cue(38.5, "unlock chord (C add9)")
 
-    put(burn(13), 41.0, 0.55, hall=0.35)
+    put(burn(13), 41.0, 0.36, hall=0.35)
     F.cue(41.0, "burn")
 
     for k, tt in enumerate(forward_steps()):
         m = (86, 88, 89, 91, 93, 96, 98, 100)[k]
-        put(tock(float(mtof(m)), seed=300 + k), tt, 0.28, p=-0.6 + 1.2 * k / 7, hall=0.2)
+        put(tock(float(mtof(m)), seed=300 + k), tt, 0.2, p=-0.6 + 1.2 * k / 7, hall=0.2)
         F.cue(tt, f"forward step {k + 1}")
 
-    put(glass(21), 49.0, 0.6, hall=0.35)
+    put(glass(21), 49.0, 0.14, hall=0.35)
     F.cue(49.0, "glass break")
 
     for k, tt in enumerate(clock_times()):
-        put(clock_tick(400 + k, k % 2 == 1), tt, 0.32 + 0.12 * k / 25, p=0.12 * (1 if k % 2 else -1), room=0.25)
+        put(clock_tick(400 + k, k % 2 == 1), tt, 0.1 + 0.06 * k / 16, p=0.12 * (1 if k % 2 else -1), room=0.25)
     F.cue(55.0, f"clock ticks accelerating ({len(clock_times())}) 55.0-57.0")
 
-    put(alarm_thump(1), 57.5, 0.7)
-    put(alarm_thump(2), 57.75, 0.7)
+    put(alarm_thump(1), 57.5, 0.42)
+    put(alarm_thump(2), 57.75, 0.42)
     F.cue(57.5, "alarm thump x2 (57.5, 57.75)")
-    put(stamp(31), 58.0, 0.75, room=0.4, hall=0.1)
+    put(stamp(31), 58.0, 0.5, room=0.4, hall=0.1)
     F.cue(58.0, "cancel stamp")
 
     rows = np.linspace(60.5, 62.4, 28)

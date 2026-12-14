@@ -466,11 +466,11 @@ def write_wav(path, x, bits=24):
     x = np.asarray(x, dtype=float)
     tmp = path + ".tmp"
     if bits == 24:
-        q = np.round(np.clip(x.T, -1.0, 1.0 - 2 ** -23) * (2 ** 23 - 1)).astype("<i4")
+        q = np.ascontiguousarray(np.round(np.clip(x.T, -1.0, 1.0 - 2 ** -23) * (2 ** 23 - 1)).astype("<i4"))
         raw = q.view(np.uint8).reshape(-1, 4)[:, :3].tobytes()
         sw = 3
     else:
-        q = np.round(np.clip(x.T, -1.0, 1.0 - 2 ** -15) * (2 ** 15 - 1)).astype("<i2")
+        q = np.ascontiguousarray(np.round(np.clip(x.T, -1.0, 1.0 - 2 ** -15) * (2 ** 15 - 1)).astype("<i2"))
         raw = q.tobytes()
         sw = 2
     with wave.open(tmp, "wb") as w:

@@ -97,7 +97,7 @@ class Score:
 
     # ------------------------------------------------------------ drums
     def kick(self, t, vel=1.0, kind="hard"):
-        self.put("drums", inst.kick(vel, kind, seed=smp(t) % 997), t, 1.0, room=0.08 if kind == "hard" else 0.0)
+        self.put("drums", inst.kick(vel, kind, seed=smp(t) % 997), t, 0.85, room=0.08 if kind == "hard" else 0.0)
         if kind == "hard":
             self.kicks.append((t, vel))
 
@@ -105,7 +105,7 @@ class Score:
         self.put("drums", inst.clap(vel, seed=smp(t) % 991), t, 0.55, p=0.0, room=0.35, hall=hall)
 
     def hat(self, t, vel=1.0, open_=False, p=0.0):
-        self.put("drums", inst.hat(vel, open_, seed=smp(t) % 983), t, 0.22 if not open_ else 0.16, p=p, room=0.15)
+        self.put("drums", inst.hat(vel, open_, seed=smp(t) % 983), t, 0.34 if not open_ else 0.24, p=p, room=0.15)
 
     def snare(self, t, vel=1.0, pitch=1.0, hall=0.15):
         self.put("drums", inst.snare(vel, pitch, seed=smp(t) % 977), t, 0.5, room=0.3, hall=hall)
@@ -134,6 +134,9 @@ def build():
     put("pads", inst.pad_chord(CH["Dm9"], 8.0, attack=3.5, release=1.6, cutoff=900, cutoff_end=2200, voices=5,
                                detune=16, seed=1), 2.0, 0.55, hall=0.45)
     S.cue(2.0, "pad swell Dm9")
+    air = inst.pad_chord([72, 76, 77], 8.0, attack=4.0, release=2.0, cutoff=11000, voices=5, detune=30, seed=9,
+                         sine_layer=0.0, spread=1.0, hp=2500)
+    put("pads", air, 2.0, 0.14, hall=0.6)
     put("pads", inst.pad_chord(CH["Bbmaj7"], 2.0, attack=0.5, release=1.6, cutoff=2200, voices=5, detune=16,
                                seed=2), 10.0, 0.55, hall=0.45)
     S.cue(10.0, "first chord change Bbmaj7")
@@ -151,7 +154,7 @@ def build():
 
     # heartbeat kick from 8.0, harder through the build
     for k in range(12):  # 8.0 .. 13.5
-        S.kick(8.0 + k * BEAT, 0.45 + 0.02 * k, "soft")
+        S.kick(8.0 + k * BEAT, 0.32 + 0.02 * k, "soft")
     S.cue(8.0, "pulse kick in")
     for k in range(15):  # 14.0 .. 21.0
         tt = 14.0 + k * BEAT
@@ -288,6 +291,11 @@ def build():
     for k in range(4):
         S.snare(43.5 + k * STEP, 0.35 + 0.12 * k, 1.1, hall=0.25)
     S.crash(34.0, 0.5)
+    # small fills every 4 bars inside the thin section and the tension section
+    for k in range(3):
+        S.snare(39.625 + k * STEP, 0.3 + 0.12 * k, 1.15, hall=0.2)
+    for k, f in enumerate((196.0, 147.0, 110.0, 98.0)):
+        put("drums", inst.tom(f, 0.7), 55.5 + k * STEP, 0.45, p=-0.4 + 0.27 * k, room=0.25)
     # 44-52 half time (bars 23-26), drums drop out 49-50 for the glass break
     S.crash(44.0, 0.55)
     for bar in range(23, 27):
@@ -317,8 +325,8 @@ def build():
     # 60-66: resolve, kick on beat one, fading
     for k, tt in enumerate((60.0, 62.0, 64.0)):
         S.kick(tt, 0.85 - 0.15 * k)
-        for e in range(8):
-            S.hat(tt + e * 0.25 + 0.125, 0.15 * (1 - k * 0.3), p=0.3)
+        for e in range(16):
+            S.hat(tt + e * STEP, (0.16, 0.07, 0.12, 0.07)[e % 4] * (1 - k * 0.25), p=0.3)
     S.crash(60.0, 0.45)
     # 66: final lift
     put("fx", inst.impact(0.55, seed=66), 66.0, 0.45, hall=0.4)
@@ -348,6 +356,13 @@ def build():
                     put("bass", inst.midbass(root * 2, 0.2, 0.9 if section != "thin" else 0.7, seed=e), tt, 0.3)
         # pads
         seed = int(t0 * 7)
+        if section in ("drop", "tense", "end") or (section == "thin" and t0 >= 40.0):
+            # air layer: top voices an octave up, high-passed, very wide
+            top = [m + 12 for m in sorted(CH[c])[-3:]]
+            air = inst.pad_chord(top, dur if section != "end" else 4.2, attack=0.03 if section != "end" else 0.4,
+                                 release=0.4 if section != "end" else 1.3, cutoff=12000, voices=5, detune=32,
+                                 seed=seed + 1, sine_layer=0.0, spread=1.0, hp=2200)
+            put("pads", air, t0, {"drop": 0.35, "tense": 0.28, "end": 0.3, "thin": 0.18}[section], hall=0.3)
         if section == "drop":
             x = inst.pad_chord(CH[c], dur, attack=0.02, release=0.35, cutoff=5500, voices=7, detune=24, seed=seed)
             put("pads", x, t0, 0.55, hall=0.25)
@@ -366,13 +381,23 @@ def build():
                                cutoff_end=1000 + 5000 * (p + 0.25), voices=7, detune=26, seed=seed)
             put("pads", x, t0, 0.5, hall=0.3)
         elif section == "resolve":
-            x = inst.pad_chord(CH[c], dur, attack=0.5, release=0.8, cutoff=2600, voices=7, detune=18, seed=seed)
+            x = inst.pad_chord(CH[c], dur, attack=0.5, release=0.8, cutoff=2600, cutoff_end=5200, voices=7,
+                               detune=18, seed=seed)
             put("pads", x, t0, 0.55, hall=0.55)
+            top = [m + 12 for m in sorted(CH[c])[-3:]]
+            air = inst.pad_chord(top, dur, attack=0.6, release=0.8, cutoff=12000, voices=5, detune=30,
+                                 seed=seed + 1, sine_layer=0.0, spread=1.0, hp=2200)
+            put("pads", air, t0, 0.2, hall=0.5)
         else:  # Dmaj9 lift
             x = inst.pad_chord(CH[c] + [76, 81], 4.2, attack=0.25, release=1.3, cutoff=6000, cutoff_end=1500,
                                voices=7, detune=20, seed=seed)
             put("pads", x, t0, 0.6, hall=0.7)
     S.cue(66.0, "final chord Dmaj9")
+    # choir 'aah' on the lift, and an 'oo' under the half-time swell
+    put("pads", inst.choir([62, 66, 69, 73, 76], 4.0, "a", attack=0.9, release=1.6, seed=661), 66.0, 0.5, hall=0.7)
+    for k, (t0_, c_) in enumerate(((44.0, "F"), (46.0, "C"), (48.0, "Dm"), (50.0, "Bb"))):
+        put("pads", inst.choir(sorted(CH[c_])[-3:], 1.7, "o", attack=0.8, release=0.6, seed=440 + k), t0_, 0.3,
+            hall=0.6)
 
     # lead motif, 24 - 34 (bars 13-17), with an octave-up pluck double
     for bar in range(13, 18):
@@ -451,7 +476,7 @@ def build():
     return S
 
 
-GAINS = {"drums": 1.0, "bass": 1.0, "pads": 0.8, "lead": 0.9, "keys": 0.9, "fx": 0.9}
+GAINS = {"drums": 1.0, "bass": 0.36, "pads": 0.8, "lead": 1.6, "keys": 0.9, "fx": 0.9}
 IRS = {}
 
 
@@ -485,11 +510,28 @@ def cut_mask(n=N, ramp=0.002):
     return g
 
 
+# section level automation (time s, dB): quiet intimate intro, rising build,
+# hushed pre-drop, the drop as the loudest moment, gentle steps down after
+AUTOMATION = [(0.0, -10.0), (6.0, -10.0), (8.0, -10.0), (14.0, -9.0), (21.75, -3.5), (21.76, -9.0),
+              (23.99, -9.0), (24.0, 0.0), (33.9, 0.0), (34.0, -1.5), (43.9, -1.5), (44.0, -2.5),
+              (51.9, -2.5), (52.0, -1.5), (59.9, -0.5), (60.0, -3.0), (66.0, -2.0), (72.0, -2.0)]
+
+
+def automation(n=N):
+    ts, vs = zip(*AUTOMATION)
+    curve = np.interp(np.arange(n) / SR, ts, vs)
+    # smooth the steps slightly (5 ms) so level changes never click
+    k = smp(0.005)
+    curve = np.convolve(np.pad(curve, (k, k), mode="edge"), np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
+    return 10 ** (curve / 20)
+
+
 def render(S):
     """Sends -> returns, sum the buses. Returns (stereo music, per-bus stems)."""
     post = _render_set(S.b, S.send)
     pre = _render_set(S.pb, S.psend)
     m = cut_mask()
-    stems = {k: post[k] + pre[k] * m for k in post}
+    a = automation()
+    stems = {k: (post[k] + pre[k] * m) * a for k in post}
     mix = sum(stems.values())
     return mix, stems
