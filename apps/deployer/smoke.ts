@@ -55,7 +55,9 @@ async function main() {
   const apiUrl = env("API_URL", "https://qcloak-api-production.up.railway.app");
   const amount = BigInt(env("SMOKE_WEI", "200000000000000"));
   const send = process.env.CONFIRM_SMOKE === "yes";
-  const pk = env("DEPLOYER_PRIVATE_KEY") as Hex;
+  const rawKey = env("DEPLOYER_PRIVATE_KEY").trim();
+  const pk = (rawKey.startsWith("0x") || rawKey.startsWith("0X") ? `0x${rawKey.slice(2)}` : `0x${rawKey}`) as Hex;
+  if (!/^0x[0-9a-fA-F]{64}$/.test(pk)) throw new Error("wallet key is not 32 bytes of hex");
 
   const chain = defineChain({
     id: chainId,
