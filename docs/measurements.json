@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "generatedBy": "packages/contracts/script/measure-gas.ts",
+  "measuredAt": "2026-12-14T11:27:20.159Z",
+  "commit": "e516b2d88f152e9432e3a537afabcf3620087aae",
+  "contractsSourceUncommitted": true,
+  "environment": "local EVM (anvil, chain 31337, evm_version shanghai), excludes Arbitrum L1 data component",
+  "compiler": {
+    "evmVersion": "shanghai",
+    "optimizer": true,
+    "optimizerRuns": 10000,
+    "solc": "0.8.26+commit.8a97fa7a",
+    "viaIR": false
+  },
+  "note": "local EVM, excludes Arbitrum L1 data component. Robinhood Chain (Arbitrum Orbit) adds an L1 data fee that depends on calldata size and L1 prices; testnet/fork numbers (spec V12) are pending because the Robinhood Chain RPC is not reachable from the build container.",
+  "units": "gas",
+  "tx": {
+    "description": "full transaction gas on anvil: receipt gasUsed (includes 21000 intrinsic + calldata + execution) and eth_estimateGas",
+    "setRoot": {
+      "estimate": 72475,
+      "gasUsed": 72475,
+      "calldataBytes": 36
+    },
+    "depositNative": {
+      "estimate": 126784,
+      "gasUsed": 121801,
+      "calldataBytes": 4
+    },
+    "withdraw_native": {
+      "estimate": 229370,
+      "gasUsed": 224399,
+      "calldataBytes": 2724
+    },
+    "requestExit": {
+      "estimate": 95648,
+      "gasUsed": 95648,
+      "calldataBytes": 36
+    },
+    "cancelExit_pending_byRelayer": {
+      "estimate": 173517,
+      "gasUsed": 163917,
+      "calldataBytes": 2692
+    },
+    "rotateRoot": {
+      "estimate": 366663,
+      "gasUsed": 366663,
+      "calldataBytes": 5284
+    }
+  },
+  "verifyCall": {
+    "description": "WotsVerifier.verify sent as a standalone transaction: receipt gasUsed and eth_estimateGas (includes 21000 intrinsic + calldata with the 2500-byte signature + execution)",
+    "all0_worst": {
+      "digest": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "estimate": 204597,
+      "gasUsed": 204597,
+      "calldataBytes": 2692
+    },
+    "allF_best": {
+      "digest": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "estimate": 124630,
+      "gasUsed": 124630,
+      "calldataBytes": 2692
+    },
+    "pattern_mixed": {
+      "digest": "0x0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "estimate": 147331,
+      "gasUsed": 147331,
+      "calldataBytes": 2692
+    },
+    "keccak_typical": {
+      "digest": "0xcc9539348d0014acd1c4546f1b430415433104749f6d3a2bbb6bb2a904579ef6",
+      "estimate": 154517,
+      "gasUsed": 154517,
+      "calldataBytes": 2692
+    }
+  },
+  "execution": {
+    "description": "forge test execution gas of the call frame only (no intrinsic or calldata cost), from snapshots/GasTest.json",
+    "cancelExit_pending": 125999,
+    "depositNative_first": 82437,
+    "deposit_erc20_first": 89899,
+    "executeExit_native_plus_erc20": 194022,
+    "requestExit": 74432,
+    "rotateRoot": 274211,
+    "setRoot": 50899,
+    "verify_all0_worst": 142415,
+    "verify_allF_best": 29015,
+    "verify_invalid_all0": 142415,
+    "verify_keccak_typical": 92025,
+    "verify_pattern_mixed": 84815,
+    "withdraw_erc20_partial": 163475,
+    "withdraw_native_partial": 166867
+  },
+  "pending": [
+    "V12: eth_estimateGas on Robinhood Chain testnet 46630 and a mainnet fork (L1 data component)"
+  ]
+}

@@ -19,7 +19,9 @@ import {
   createWalletClient,
   encodeFunctionData,
   http,
+  keccak256,
   parseEther,
+  toBytes,
   type Address,
   type Hex,
 } from "viem";
@@ -86,7 +88,7 @@ async function main() {
     all0_worst: `0x${"00".repeat(32)}`,
     allF_best: `0x${"ff".repeat(32)}`,
     pattern_mixed: `0x${"0123456789abcdef".repeat(4)}`,
-    keccak_typical: "0x5d1bb7d1d4b6a1d2a6c8d5f4e0c9b3a2f1e0d9c8b7a6f5e4d3c2b1a0f9e8d7c6",
+    keccak_typical: keccak256(toBytes("qcloak gas digest")),
   };
   const verify: Record<string, unknown> = {};
   let leaf = 100;
@@ -95,7 +97,11 @@ async function main() {
     const data = encodeFunctionData({ abi: wotsVerifierAbi, functionName: "verify", args: [digest, t0.root, leaf, sig] });
     const ok = await pc.call({ to: wots, data });
     if (BigInt(ok.data ?? "0x0") !== 1n) throw new Error(`verify ${label} returned false`);
-    verify[label] = { estimate: Number(await pc.estimateGas({ account: relayer, to: wots, data })), calldataBytes: (data.length - 2) / 2 };
+    // send it as a real transaction too, so the number is the receipt's gasUsed rather than an estimate
+    const estimate = Number(await pc.estimateGas({ account: relayer, to: wots, data }));
+    const hash = await wc.sendTransaction({ account: relayer, to: wots, data, chain: foundry });
+    const rc = await pc.waitForTransactionReceipt({ hash });
+    verify[label] = { digest, estimate, gasUsed: Number(rc.gasUsed), calldataBytes: (data.length - 2) / 2 };
     leaf++;
   }
 
@@ -135,7 +141,8 @@ async function main() {
       ...tx,
     },
     verifyCall: {
-      description: "eth_estimateGas of WotsVerifier.verify as a standalone call (includes 21000 intrinsic + 2500-byte signature calldata)",
+      description:
+        "WotsVerifier.verify sent as a standalone transaction: receipt gasUsed and eth_estimateGas (includes 21000 intrinsic + calldata with the 2500-byte signature + execution)",
       ...verify,
     },
     execution: {

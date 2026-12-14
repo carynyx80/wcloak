@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.26;
 
+import {stdStorage, StdStorage} from "forge-std/Test.sol";
 import {VaultBase} from "./utils/VaultBase.sol";
 import {WotsSigner} from "./utils/WotsSigner.sol";
 import {QcloakVault} from "../src/QcloakVault.sol";
@@ -9,6 +10,7 @@ import {MockERC20, RejectingReceiver, ForceSend} from "./utils/Tokens.sol";
 
 contract QcloakVaultTest is VaultBase {
     using WotsSigner for WotsSigner.Tree;
+    using stdStorage for StdStorage;
 
     // ================================================================ constructor & constants
 
@@ -506,6 +508,25 @@ contract QcloakVaultTest is VaultBase {
         vm.prank(carol);
         vm.expectRevert(QcloakVault.NoRoot.selector);
         vault.withdraw(address(0), dest, 1, 0, sig);
+    }
+
+    /// Through the public API a closed account never has a root, so NoRoot fires before AccountClosed in deposit,
+    /// depositNative/receive and requestExit. The AccountClosed checks are defence in depth; this test forces the
+    /// otherwise unreachable storage state (closed with a root) to show they hold.
+    function test_DefenceInDepth_ClosedWithRootStillBlocked() public {
+        _setRoot(alice, tA);
+        stdstore.target(address(vault)).sig(vault.closed.selector).with_key(alice).checked_write(true);
+        assertTrue(vault.closed(alice));
+        usd.mint(alice, 1);
+        vm.startPrank(alice);
+        usd.approve(address(vault), 1);
+        vm.expectRevert(QcloakVault.AccountClosed.selector);
+        vault.deposit(address(usd), 1);
+        vm.expectRevert(QcloakVault.AccountClosed.selector);
+        vault.depositNative{value: 1}();
+        vm.expectRevert(QcloakVault.AccountClosed.selector);
+        vault.requestExit(dest);
+        vm.stopPrank();
     }
 
     // ================================================================ requestExit

@@ -380,9 +380,9 @@ contract QcloakVault is ReentrancyGuard {
         if (left == 0) _removeToken(account, token);
     }
 
+    /// @dev Only called for tokens in the account's set (slot != 0).
     function _removeToken(address account, address token) internal {
         uint256 slot = _tokenSlot[account][token];
-        if (slot == 0) return;
         address[] storage list = _tokensOf[account];
         uint256 last = list.length;
         if (slot != last) {
