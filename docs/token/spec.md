@@ -46,18 +46,38 @@ function transferOwnership(address to) external; function acceptOwnership() exte
 Extension rule: `validFrom = max(now, paidUntil)`, `paidUntil = validFrom + units*UNIT`. Anyone can buy for any
 beneficiary (gifting). No refunds, no withdraw function (tokens are burned in the same call; the contract never holds a balance).
 
-### QcloakTipJar (relay tips → bounded buyback and burn)
+### QcloakTipJar (relay tips → bounded buyback and burn, venue agnostic)
 ```solidity
-constructor(address token, address weth, address swapRouter, uint24 poolFee, address keeper, uint256 maxEthPerBuyback, uint64 minInterval, uint8 burnMode);
+interface ISwapAdapter { function swapExactETHForToken(address token, uint256 minOut, address recipient) external payable returns (uint256 out); }
+constructor(address token, address adapter, address keeper, uint256 maxEthPerBuyback, uint64 minInterval, uint8 burnMode);
 event Tipped(address indexed from, address indexed forAccount, uint256 amount);
 event BuybackBurned(uint256 ethIn, uint256 tokenOut, uint256 minOut);
 event KeeperSet(address indexed keeper);
-function tip(address forAccount) external payable; receive() external payable; // emits Tipped
-function buybackAndBurn(uint256 ethIn, uint256 minOut) external; // keeper only; ethIn <= maxEthPerBuyback; >= minInterval since last; Uniswap V3 SwapRouter02 exactInputSingle (WETH→token, recipient = this), then burn all received; reverts if out < minOut
-function setKeeper(address) external; // keeper may hand over to a new keeper; no other admin
+error ZeroAddress(); error ZeroAmount(); error NotKeeper(); error InvalidBurnMode(uint8);
+error AmountTooLarge(uint256 ethIn, uint256 maxEthPerBuyback); error InsufficientBalance(uint256 ethIn, uint256 balance);
+error TooSoon(uint256 nextAllowedAt); error InsufficientOutput(uint256 tokenOut, uint256 minOut);
+function tip(address forAccount) external payable; receive() external payable; // emits Tipped; zero value reverts
+function buybackAndBurn(uint256 ethIn, uint256 minOut) external; // keeper only; 0 < ethIn <= maxEthPerBuyback; ethIn <= balance; >= minInterval since the last buyback (first one is free); sends ethIn into adapter.swapExactETHForToken(token, minOut, this); measures the token balance delta; reverts InsufficientOutput if delta < minOut or delta == 0; burns exactly the delta
+function setKeeper(address) external; // keeper may hand over to a new non zero keeper; no other admin
+// views: token, adapter, keeper, maxEthPerBuyback, minInterval, burnMode, lastBuybackAt, totalBurned, DEAD
 ```
-No function sends ETH anywhere except into the swap. The router/pool are immutable. Venue availability on
-Robinhood Chain is **[VERIFY]**; until verified the tip jar is not deployed and tips are not offered.
+The bounds (keeper only, max per call, min interval, minOut) live in the jar and are checked against the tokens that
+actually arrived, so a faulty adapter can make a buyback revert but cannot make it pass with less than `minOut`.
+The adapter is immutable; a new venue means a new adapter and a new jar. No function sends ETH anywhere except into
+the adapter's swap; there is no withdraw.
+
+Adapters (packages/contracts/src/token/adapters/):
+- `UniswapV3Adapter(address weth, address swapRouter, uint24 poolFee)`: wraps `msg.value` into WETH and calls
+  SwapRouter02 `exactInputSingle` (WETH → token, recipient as given, `amountOutMinimum = minOut`, no price limit).
+  Stateless, no owner, keeps no balance between calls. Fits Pons V1 launches (Uniswap V3 pool vs WETH from block 1).
+- Later, without changing the jar: a Uniswap V4 adapter (Pons V2 after graduation) or a bonding curve adapter.
+
+Launch venue: the owner launches on Pons (ponsfamily.com, Robinhood Chain) **[VERIFY factory, pool and router
+addresses]**. The Pons factory deploys its own fixed supply ERC-20, so `QcloakToken` is not deployed on that path, and
+the token may lack `burn()`: `script/DeployToken.s.sol` auto detects (`TOKEN_BURN_MODE=auto`, default: burnMode 0 only
+if a simulated `burn(0)` succeeds and emits `Transfer(caller, 0x0, 0)`, else 1) or takes `TOKEN_BURN_MODE` explicitly
+(an explicit 0 is refused if the probe fails). Until the venue is verified the tip jar is not deployed and tips are
+not offered.
 
 Tests: unit + fuzz + a mock router; token-without-burn path (dead address); invariants: credits contract balance is
 always 0 after any call; totalBurned equals the sum of CreditsPurchased.amount.

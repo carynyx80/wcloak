@@ -14,6 +14,11 @@ const contracts = [
   { name: "QcloakVerifierRouter", abiExport: "verifierRouterAbi" },
   { name: "EcdsaVerifier", abiExport: "ecdsaVerifierAbi" },
   { name: "QcloakKeys", abiExport: "qcloakKeysAbi" },
+  // $QCLOAK utility (docs/token/spec.md); outside the vault, which never references them.
+  { name: "QcloakToken", abiExport: "qcloakTokenAbi", dir: "token" },
+  { name: "QcloakCredits", abiExport: "qcloakCreditsAbi", dir: "token" },
+  { name: "QcloakTipJar", abiExport: "qcloakTipJarAbi", dir: "token" },
+  { name: "UniswapV3Adapter", abiExport: "uniswapV3AdapterAbi", dir: "token/adapters" },
 ];
 
 function load(name) {
@@ -33,14 +38,14 @@ const lines = [
   "",
 ];
 const artifactEntries = [];
-for (const { name, abiExport } of contracts) {
+for (const { name, abiExport, dir } of contracts) {
   const a = load(name);
   lines.push(`export const ${abiExport} = ${JSON.stringify(a.abi, null, 2)} as const;`, "");
   const meta = typeof a.rawMetadata === "string" ? JSON.parse(a.rawMetadata) : a.metadata;
   artifactEntries.push(
     `  ${name}: {\n` +
       `    contractName: ${JSON.stringify(name)},\n` +
-      `    sourcePath: ${JSON.stringify(`packages/contracts/src/${name}.sol`)},\n` +
+      `    sourcePath: ${JSON.stringify(`packages/contracts/src/${dir ? `${dir}/` : ""}${name}.sol`)},\n` +
       `    compiler: ${JSON.stringify(meta?.compiler?.version ?? "")},\n` +
       `    bytecode: ${JSON.stringify(a.bytecode.object)} as \`0x\${string}\`,\n` +
       `    deployedBytecode: ${JSON.stringify(a.deployedBytecode.object)} as \`0x\${string}\`,\n` +
