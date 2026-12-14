@@ -57,4 +57,6 @@ cmd[12] = "--epoch=0";
 (bytes32 root, bytes memory sig) = abi.decode(vm.ffi(cmd), (bytes32, bytes));
 ```
 (Paths are relative to the Foundry project root; from `packages/contracts` use `../wots-ref/sign_cli.py`.)
-The TypeScript mirror `node packages/wots/bin/sign.mjs` takes the identical arguments and prints identical output.
+The TypeScript mirror `node packages/wots/bin/sign.mjs` takes the identical arguments and prints byte-identical output
+(tested in `packages/wots/test/cli.test.ts`); it starts slower (~0.6–1 s per call via tsx, tree cache in `packages/wots/.cache/`),
+so prefer the Python CLI for high-run-count fuzzing.

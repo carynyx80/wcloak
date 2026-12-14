@@ -34,6 +34,7 @@ seed = "0x5163"
 runs = 256
 depth = 64
 fail_on_revert = false
+show_metrics = true
 
 [fmt]
 line_length = 120

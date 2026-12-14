@@ -22,7 +22,6 @@ export const metadata: Metadata = {
   title: { default: `${brand.name} — ${brand.tagline}`, template: `%s` },
   description: copy.meta.description,
   applicationName: brand.name,
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], apple: "/apple-icon.png" },
   alternates: { canonical: "/" },
 };
 

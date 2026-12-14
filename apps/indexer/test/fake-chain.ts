@@ -34,7 +34,7 @@ export class FakeChain implements ChainSource {
         ...s,
         source: s.source ?? "vault",
         address: s.source === "router" ? "0x00000000000000000000000000000000000000b2" : s.source === "keys" ? "0x00000000000000000000000000000000000000b3" : "0x00000000000000000000000000000000000000b1",
-        txHash: s.txHash ?? `0x${"t".charCodeAt(0).toString(16)}${n.toString(16).padStart(6, "0")}${logIndex.toString(16).padStart(4, "0")}${this.fork}`.padEnd(66, "0"),
+        txHash: s.txHash ?? "0x" + (this.fork.toString(16).padStart(4, "0") + n.toString(16).padStart(8, "0") + logIndex.toString(16).padStart(4, "0")).padStart(64, "0"),
         blockNumber: n,
         blockHash: this.hashes[n]!,
         logIndex,

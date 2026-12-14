@@ -20,6 +20,7 @@ export interface TickResult {
 
 export class Indexer {
   private size: number;
+  private okStreak = 0;
   private readonly maxRange: number;
   private readonly window: number;
   private readonly maxRangesPerTick: number;
@@ -65,6 +66,7 @@ export class Indexer {
       } catch (err) {
         if (this.size === 1) throw err;
         this.size = adaptRangeSize(this.size, false, this.maxRange);
+        this.okStreak = 0;
         this.log.warn("getLogs failed; shrinking range", { from: r.from, to: r.to, size: this.size, error: errMsg(err) });
         continue;
       }
@@ -75,7 +77,11 @@ export class Indexer {
       await this.store.applyRange(logs, refs, r.to);
       cur = r.to;
       ranges++;
-      this.size = adaptRangeSize(this.size, true, this.maxRange);
+      // grow back only after a run of successes so a provider limit isn't hit every other call
+      if (++this.okStreak >= 5 && this.size < this.maxRange) {
+        this.size = adaptRangeSize(this.size, true, this.maxRange);
+        this.okStreak = 0;
+      }
     }
     await this.store.pruneBlocks(head - this.window);
     this.cursor = cur;
