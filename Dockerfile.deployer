@@ -1,0 +1,18 @@
+# syntax=docker/dockerfile:1
+# One-off contract deployment job (Railway service "qcloak-deployer"). Build context = repository root.
+# Runs apps/deployer/deploy.sh: dry run unless CONFIRM_DEPLOY=yes. Never restarts.
+FROM node:22-slim
+ENV PNPM_HOME=/pnpm PATH=/pnpm:/root/.foundry/bin:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0 CI=true
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates git jq && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /root/.foundry/bin \
+ && curl -sSL https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz | tar -xz -C /root/.foundry/bin \
+ && forge --version \
+ && corepack enable
+WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/contracts/package.json packages/contracts/
+RUN pnpm install --frozen-lockfile --filter "@qcloak/contracts"
+COPY packages/contracts packages/contracts
+COPY apps/deployer apps/deployer
+RUN mkdir -p deployments docs && cd packages/contracts && forge build --skip test
+CMD ["bash", "/repo/apps/deployer/deploy.sh"]
