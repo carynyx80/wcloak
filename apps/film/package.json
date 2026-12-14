@@ -1,0 +1,11 @@
+{
+  "name": "film",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Qcloak motion film. Deterministic frame by frame renderer (Canvas 2D + WebGL, Playwright, ffmpeg).",
+  "scripts": {
+    "stills": "node scripts/render.mjs --stills",
+    "render": "node scripts/render.mjs --mode main && node scripts/render.mjs --mode vertical",
+    "mux": "bash scripts/mux.sh"
+  }
+}
